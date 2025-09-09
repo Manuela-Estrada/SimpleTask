@@ -2,7 +2,7 @@ namespace Domain.Modelos;
 
 public class Organization
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OrganizationId { get; set; } = Guid.NewGuid();
     public string Name { get; set; }
 
     public bool IsActive { get; set; } = true;
