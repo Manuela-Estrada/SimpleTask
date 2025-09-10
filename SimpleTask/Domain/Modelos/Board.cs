@@ -11,6 +11,6 @@ namespace Domain.Modelos
         public Guid OrganizationId { get; set; }
         public Organization Organization { get; set; }
 
-        public ICollection<Task> Tasks { get; set; } = new List<Task>();
+        public ICollection<TaskItem> Tasks { get; set; } = new List<TaskItem>();
     }
 }
