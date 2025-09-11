@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ErrorOr;
 
 namespace Application.Users.Register
 {
@@ -21,7 +22,7 @@ namespace Application.Users.Register
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
-        public async Task<Guid> HandleAsync(RegisterUserCommand command, CancellationToken cancellationToken)
+        public async Task<ErrorOr<Guid>> HandleAsync(RegisterUserCommand command, CancellationToken cancellationToken)
         {
             var hashedPassword = _passwordHasher.Hash(command.Password);
 
