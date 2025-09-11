@@ -12,14 +12,16 @@ namespace Application.Users.Register
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public RegisterUserHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
+        public RegisterUserHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, IUnitOfWork unitOfWork)
         {
-            _userRepository = userRepository ?? throw new ArgumentException(nameof(userRepository));
+            _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
             _passwordHasher = passwordHasher ?? throw new ArgumentNullException(nameof(passwordHasher));
+            _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
-        public async Task<Guid> HandleAsync(RegisterUserCommand command)
+        public async Task<Guid> HandleAsync(RegisterUserCommand command, CancellationToken cancellationToken)
         {
             var hashedPassword = _passwordHasher.Hash(command.Password);
 
@@ -33,6 +35,7 @@ namespace Application.Users.Register
             };
 
             await _userRepository.AddAsync(user);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             
             return user.UserId;
         }
