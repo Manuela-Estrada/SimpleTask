@@ -30,12 +30,11 @@ namespace Tests.Application.Users
         public async Task HandleAsync_ShouldRegisterUserSuccessfully()
         {
             // Arrange
-            var command = new RegisterUserCommand
-            {
-                Email = "test@example.com",
-                Username = "testuser",
-                Password = "Password123!"
-            };
+            var command = new RegisterUserCommand(
+                Email: "test@example.com",
+                Username: "testuser",
+                Password: "Password123!"
+            );
 
             _passwordHasherMock
                 .Setup(h => h.Hash(command.Password))
@@ -45,7 +44,7 @@ namespace Tests.Application.Users
                 .ReturnsAsync(1);
 
             // Act
-            var result = await _handler.HandleAsync(command, CancellationToken.None);
+            var result = await _handler.Handle(command, CancellationToken.None);
 
             // Assert
             result.Should().NotBeNull("a new Guid must be returned when a user is created");

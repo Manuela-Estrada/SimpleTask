@@ -5,13 +5,15 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using MediatR;
+using ErrorOr;
 
 namespace Application.Users.Register
 {
     public record RegisterUserCommand
-    {
-        public required string Email { get; init; }
-        public required string Username { get; init; }
-        public required string Password { get; init; }
-    }
+    (
+        string Email,
+        string Username,
+        string Password
+    ) : IRequest<ErrorOr<Guid>>;
 }

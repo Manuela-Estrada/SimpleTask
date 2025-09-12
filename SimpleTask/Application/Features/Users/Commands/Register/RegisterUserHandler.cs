@@ -6,10 +6,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ErrorOr;
+using MediatR;
 
 namespace Application.Users.Register
 {
-    public sealed class RegisterUserHandler
+    public sealed class RegisterUserHandler : IRequestHandler<RegisterUserCommand, ErrorOr<Guid>>
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
@@ -22,7 +23,7 @@ namespace Application.Users.Register
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
-        public async Task<ErrorOr<Guid>> HandleAsync(RegisterUserCommand command, CancellationToken cancellationToken)
+        public async Task<ErrorOr<Guid>> Handle(RegisterUserCommand command, CancellationToken cancellationToken)
         {
             var hashedPassword = _passwordHasher.Hash(command.Password);
 
