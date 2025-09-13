@@ -3,6 +3,7 @@ using Infrastructure;
 using Application.Abstractions;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Presentation.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddApplicationServices();
+builder.Services.AddTransient<GlobalExceptionHandlerMiddleware>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
