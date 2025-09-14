@@ -6,8 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Presentation.Controllers
 {
     [Route("api/[controller]")]
-    [ApiController]
-    public class UsersController : ControllerBase
+    public class UsersController : ApiController
     {
         private readonly IMediator _mediator;
         public UsersController(IMediator mediator)
@@ -21,11 +20,7 @@ namespace Presentation.Controllers
             var result = await _mediator.Send(command, cancellationToken);
             return result.Match(
                 userId => Ok(new { UserId = userId }),
-                errors => Problem(
-                    detail: string.Join("; ", errors.Select(e => e.Description)),
-                    title: "Registration failed",
-                    statusCode: StatusCodes.Status400BadRequest
-                )
+                errors => Problem(errors)
             );
         }
     }

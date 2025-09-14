@@ -28,6 +28,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
+app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
+
 app.MapControllers();
 
 app.Run();
