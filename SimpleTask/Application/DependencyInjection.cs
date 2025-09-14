@@ -1,11 +1,13 @@
-﻿using MediatR;
+﻿using Application.Common.Behaviors;
+using Application.Users.Register;
+using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using FluentValidation;
 
 namespace Application
 {
@@ -17,6 +19,8 @@ namespace Application
                 config.RegisterServicesFromAssemblyContaining<ApplicationAssemblyReference>());
 
             services.AddValidatorsFromAssemblyContaining<ApplicationAssemblyReference>();
+
+            services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
             return services;
         }
