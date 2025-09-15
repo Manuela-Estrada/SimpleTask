@@ -24,11 +24,9 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Modelos.Board", b =>
                 {
-                    b.Property<int>("BoardId")
+                    b.Property<Guid>("BoardId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BoardId"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -73,11 +71,9 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Modelos.Tag", b =>
                 {
-                    b.Property<int>("TagId")
+                    b.Property<Guid>("TagId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TagId"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Color")
                         .HasColumnType("int");
@@ -94,17 +90,15 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Modelos.TaskItem", b =>
                 {
-                    b.Property<int>("TaskId")
+                    b.Property<Guid>("TaskId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TaskId"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AssignedToId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("BoardId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
@@ -142,11 +136,11 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Modelos.TaskTag", b =>
                 {
-                    b.Property<int>("TaskId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("TagId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("TaskId", "TagId");
 
