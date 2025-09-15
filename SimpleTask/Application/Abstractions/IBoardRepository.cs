@@ -1,0 +1,16 @@
+﻿using Domain.Modelos;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.Abstractions
+{
+    public interface IBoardRepository
+    {
+        Task AddAsync (Board board);
+        Task<Board?> GetByIdAsync (int boardId);
+        Task<IEnumerable<Board>> GetByOrganizationIdAsync (Guid organizationId);
+    }
+}
