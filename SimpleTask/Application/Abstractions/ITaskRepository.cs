@@ -10,10 +10,10 @@ namespace Application.Abstractions
     public interface ITaskRepository
     {
         Task AddAsync(TaskItem task);
-        Task<TaskItem?> GetByIdAsync(int taskId);
-        Task<IEnumerable<TaskItem>> GetByBoardIdAsync(int boardId);
-        Task<IEnumerable<TaskItem>> GetByTagIdAsync(int tagId);
+        Task<TaskItem?> GetByIdAsync(Guid taskId);
+        Task<IEnumerable<TaskItem>> GetByBoardIdAsync(Guid boardId);
+        Task<IEnumerable<TaskItem>> GetByTagIdAsync(Guid tagId);
         Task UpdateAsync(TaskItem task);
-        Task DeleteAsync(int taskId);
+        Task DeleteAsync(Guid taskId);
     }
 }

@@ -10,8 +10,8 @@ namespace Application.Abstractions
     public interface ITagRepository
     {
         Task AddAsync(Tag tag);
-        Task<Tag?> GetByIdAsync(int tagId);
+        Task<Tag?> GetByIdAsync(Guid tagId);
         Task<Tag?> GetByNameAsync(string name);
-        Task<IEnumerable<Tag>> GetByTaskIdAsync(int taskId);
+        Task<IEnumerable<Tag>> GetByTaskIdAsync(Guid taskId);
     }
 }

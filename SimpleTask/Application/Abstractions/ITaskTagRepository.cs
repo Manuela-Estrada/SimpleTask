@@ -8,9 +8,9 @@ namespace Application.Abstractions
 {
     public interface ITaskTagRepository
     {
-        Task AddAsync(int taskId, int tagId);
-        Task RemoveAsync(int taskId, int tagId);
-        Task<IEnumerable<int>> GetTagIdsByTaskIdAsync(int taskId);
-        Task<IEnumerable<int>> GetTaskIdsByTagIdAsync(int tagId);
+        Task AddAsync(Guid taskId, Guid tagId);
+        Task RemoveAsync(Guid taskId, Guid tagId);
+        Task<IEnumerable<Guid>> GetTagIdsByTaskIdAsync(Guid taskId);
+        Task<IEnumerable<Guid>> GetTaskIdsByTagIdAsync(Guid tagId);
     }
 }

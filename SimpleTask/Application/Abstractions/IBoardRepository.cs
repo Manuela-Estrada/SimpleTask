@@ -10,7 +10,7 @@ namespace Application.Abstractions
     public interface IBoardRepository
     {
         Task AddAsync (Board board);
-        Task<Board?> GetByIdAsync (int boardId);
+        Task<Board?> GetByIdAsync (Guid boardId);
         Task<IEnumerable<Board>> GetByOrganizationIdAsync (Guid organizationId);
     }
 }
