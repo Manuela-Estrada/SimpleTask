@@ -1,4 +1,6 @@
-﻿using Application.Users.Register;
+﻿using Application.Users.GetByEmail;
+using Application.Users.GetById;
+using Application.Users.Register;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -18,8 +20,31 @@ namespace Presentation.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterUserCommand command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
+
             return result.Match(
                 userId => Ok(new { UserId = userId }),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var result = await _mediator.Send(new GetUserByIdQuery(id));
+
+            return result.Match(
+                userDto => Ok(userDto),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpGet("byEmail")]
+        public async Task<IActionResult> GetByEmail(string email)
+        {
+            var result = await _mediator.Send(new GetUserByEmailQuery(email));
+
+            return result.Match(
+                userDto => Ok(userDto),
                 errors => Problem(errors)
             );
         }
