@@ -4,12 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Users.GetByEmail
+namespace Application.Users.DTO
 {
-    public record GetUserByEmailDTO
+    public record UserDTO
     (
         Guid UserId,
         string Username,
-        string Email
+        string Email,
+        bool IsActive
     );
 }

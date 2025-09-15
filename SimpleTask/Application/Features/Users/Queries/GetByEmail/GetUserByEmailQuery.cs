@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+﻿using Application.Users.DTO;
+using ErrorOr;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -8,5 +9,5 @@ using System.Threading.Tasks;
 
 namespace Application.Users.GetByEmail
 {
-    public record GetUserByEmailQuery(string email): IRequest<ErrorOr<GetUserByEmailDTO>>;
+    public record GetUserByEmailQuery(string email): IRequest<ErrorOr<UserDTO>>;
 }
