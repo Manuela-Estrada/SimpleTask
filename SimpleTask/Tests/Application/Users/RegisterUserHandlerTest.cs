@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions;
 using Application.Users.Register;
+using Application.Common.Errors;
 using Domain.Modelos;
 using FluentAssertions;
 using Moq;
@@ -59,6 +60,40 @@ namespace Tests.Application.Users
             )), Times.Once);
 
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task HandleAsync_ShouldReturnError_WhenEmailAlreadyExists()
+        {
+            // Arrange
+            var command = new RegisterUserCommand(
+                Email: "test@example.com",
+                Username: "testuser",
+                Password: "Password123!"
+            );
+
+            var existingUser = new User
+            {
+                UserId = Guid.NewGuid(),
+                Email = command.Email,
+                Username = "existinguser",
+                PasswordHash = "existingHashedPassword",
+                IsActive = true
+            };
+
+            _userRepositoryMock
+                .Setup(r => r.GetByEmailAsync(command.Email))
+                .ReturnsAsync(existingUser);
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Users.DuplicateEmail);
+
+            _userRepositoryMock.Verify(r => r.AddAsync(It.IsAny<User>()), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
     }
 }

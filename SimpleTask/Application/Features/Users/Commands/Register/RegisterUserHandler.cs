@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions;
 using Domain.Modelos;
+using Application.Common.Errors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +26,11 @@ namespace Application.Users.Register
 
         public async Task<ErrorOr<Guid>> Handle(RegisterUserCommand command, CancellationToken cancellationToken)
         {
+            var existingUser = await _userRepository.GetByEmailAsync(command.Email);
+            if (existingUser != null) {
+                return Errors.Users.DuplicateEmail;
+            }
+
             var hashedPassword = _passwordHasher.Hash(command.Password);
 
             var user = new User
