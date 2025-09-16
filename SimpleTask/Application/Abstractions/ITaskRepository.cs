@@ -13,7 +13,7 @@ namespace Application.Abstractions
         Task<TaskItem?> GetByIdAsync(Guid taskId);
         Task<IEnumerable<TaskItem>> GetByBoardIdAsync(Guid boardId);
         Task<IEnumerable<TaskItem>> GetByTagIdAsync(Guid tagId);
-        Task UpdateAsync(TaskItem task);
-        Task DeleteAsync(Guid taskId);
+        void Update(TaskItem task);
+        void Delete(Guid taskId);
     }
 }

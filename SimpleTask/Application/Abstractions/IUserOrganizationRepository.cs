@@ -9,6 +9,6 @@ namespace Application.Abstractions
     public interface IUserOrganizationRepository
     {
         Task AddUserToOrganizationAsync(Guid userId, Guid organizationId);
-        Task RemoveUserFromOrganizationAsync(Guid userId, Guid organizationId);
+        Task<bool> RemoveUserFromOrganizationAsync(Guid userId, Guid organizationId);
     }
 }

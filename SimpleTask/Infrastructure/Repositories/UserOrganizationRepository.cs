@@ -1,0 +1,44 @@
+﻿using Application.Abstractions;
+using Domain.Modelos;
+using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Infrastructure.Repositories
+{
+    public class UserOrganizationRepository : IUserOrganizationRepository
+    {
+        private readonly AppDbContext _context;
+
+        public UserOrganizationRepository(AppDbContext context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public async Task AddUserToOrganizationAsync(Guid userId, Guid organizationId)
+        {
+            var userOrganization = new UserOrganization
+            {
+                UserId = userId,
+                OrganizationId = organizationId
+            };
+            await _context.UserOrganizations.AddAsync(userOrganization);
+        }
+
+        public async Task<bool> RemoveUserFromOrganizationAsync(Guid userId, Guid organizationId)
+        {
+            var userOrganization = await _context.UserOrganizations
+                .FirstOrDefaultAsync(uo => uo.UserId == userId && uo.OrganizationId == organizationId);
+
+            if (userOrganization == null)
+                return false;
+
+            _context.UserOrganizations.Remove(userOrganization);
+            return true;
+        }
+    }
+}
