@@ -21,6 +21,12 @@ namespace Infrastructure
 
             // Add repositories
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
+            services.AddScoped<IUserOrganizationRepository, UserOrganizationRepository>();
+            services.AddScoped<IBoardRepository, BoardRepository>();
+            services.AddScoped<ITaskRepository, TaskRepository>();
+            services.AddScoped<ITagRepository, TagRepository>();
+            services.AddScoped<ITaskTagRepository, TaskTagRepository>();
             services.AddScoped<IPasswordHasher, PasswordHasher>();
 
             return services;

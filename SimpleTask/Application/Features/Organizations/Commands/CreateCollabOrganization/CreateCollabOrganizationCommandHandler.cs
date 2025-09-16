@@ -48,6 +48,19 @@ namespace Application.Organizations.CreateCollabOrganization
 
             await _userOrganizationRepository.AddUserToOrganizationAsync(command.OwnerId, org.OrganizationId, UserRole.Owner);
 
+            var ownerEmail = await _userRepository.GetByIdAsync(command.OwnerId);
+
+            if (command.Invites.Where(i => i.Email == ownerEmail.Email).Any())
+            {
+                return Errors.Organizations.UserAlreadyInOrganization;
+            }
+
+            if (command.Invites == null || command.Invites.Count == 0)
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                return org.OrganizationId;
+            }
+
             // Finalmente se procesan las invitaciones
             foreach (var invite in command.Invites)
             {
