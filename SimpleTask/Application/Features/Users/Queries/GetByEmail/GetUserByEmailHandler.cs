@@ -23,7 +23,7 @@ namespace Application.Users.GetByEmail
         public async Task<ErrorOr<UserDTO>> Handle(GetUserByEmailQuery query, CancellationToken cancellationToken)
         {
             var user = await _userRepository.GetByEmailAsync(query.email);
-            if (user == null)
+            if (user == null || !user.IsActive)
             {
                 return Errors.Users.UserNotFound;
             }

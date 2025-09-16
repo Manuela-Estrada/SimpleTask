@@ -25,7 +25,7 @@ namespace Application.Users.GetById
         {
             var user = await _userRepository.GetByIdAsync(query.id);
 
-            if (user == null)
+            if (user == null || !user.IsActive)
             {
                 return Errors.Users.UserNotFound;
             }
