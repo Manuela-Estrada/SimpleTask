@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,7 @@ namespace Application.Abstractions
 {
     public interface IUserOrganizationRepository
     {
-        Task AddUserToOrganizationAsync(Guid userId, Guid organizationId);
+        Task AddUserToOrganizationAsync(Guid userId, Guid organizationId, UserRole rol);
         Task<bool> RemoveUserFromOrganizationAsync(Guid userId, Guid organizationId);
     }
 }

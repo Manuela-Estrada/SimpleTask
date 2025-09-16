@@ -1,4 +1,5 @@
 ﻿using Application.Abstractions;
+using Domain.Enums;
 using Domain.Modelos;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -19,12 +20,13 @@ namespace Infrastructure.Repositories
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        public async Task AddUserToOrganizationAsync(Guid userId, Guid organizationId)
+        public async Task AddUserToOrganizationAsync(Guid userId, Guid organizationId, UserRole rol)
         {
             var userOrganization = new UserOrganization
             {
                 UserId = userId,
-                OrganizationId = organizationId
+                OrganizationId = organizationId,
+                Role = rol
             };
             await _context.UserOrganizations.AddAsync(userOrganization);
         }
