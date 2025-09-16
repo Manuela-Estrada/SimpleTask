@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Presentation.Controllers;
 using Application.Organizations.CreatePersonalOrganization;
 using Application.Organizations.CreateCollabOrganization;
+using Application.Organizations.GetById;
+using Application.Organizations.GetByUserId;
 using ErrorOr;
 
 namespace Presentation.Controllers
@@ -35,6 +37,28 @@ namespace Presentation.Controllers
 
             return result.Match(
                 orgId => Ok(new { OrganizationId = orgId }),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetOrganizationByIdQuery(id), cancellationToken);
+
+            return result.Match(
+                orgDto => Ok(orgDto),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpGet("byUser")]
+        public async Task<IActionResult> GetByUserId([FromQuery] Guid userId, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetOrganizationsByUserIdQuery(userId), cancellationToken);
+
+            return result.Match(
+                orgs => Ok(orgs),
                 errors => Problem(errors)
             );
         }
