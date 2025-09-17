@@ -49,6 +49,15 @@ namespace Tests.Application.Organizations
                 }
             );
 
+            var ownerUser = new User
+            {
+                UserId = ownerId,
+                Email = "owner@test.com",
+                Username = "ownerUser",
+                PasswordHash = "hash",
+                IsActive = true
+            };
+
             var invitedUser = new User
             {
                 UserId = invitedUserId,
@@ -57,6 +66,10 @@ namespace Tests.Application.Organizations
                 PasswordHash = "hash",
                 IsActive = true
             };
+
+            _userRepoMock
+                .Setup(r => r.GetByIdAsync(ownerId))
+                .ReturnsAsync(ownerUser);
 
             _userRepoMock
                 .Setup(r => r.GetByEmailAsync("invite@test.com"))
@@ -94,6 +107,19 @@ namespace Tests.Application.Organizations
                 }
             );
 
+            var ownerUser = new User
+            {
+                UserId = ownerId,
+                Email = "owner@test.com",
+                Username = "ownerUser",
+                PasswordHash = "hash",
+                IsActive = true
+            };
+
+            _userRepoMock
+                .Setup(r => r.GetByIdAsync(ownerId))
+                .ReturnsAsync(ownerUser);
+
             _userRepoMock
                 .Setup(r => r.GetByEmailAsync("notfound@test.com"))
                 .ReturnsAsync((User?)null);
@@ -107,6 +133,86 @@ namespace Tests.Application.Organizations
 
             _organizationRepoMock.Verify(r => r.AddAsync(It.IsAny<Organization>()), Times.Once);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnError_WhenOwnerIsInInvites()
+        {
+            // Arrange
+            var ownerId = Guid.NewGuid();
+
+            var command = new CreateCollabOrganizationCommand(
+                Name: "Collab Org",
+                OwnerId: ownerId,
+                Invites: new List<UserInviteDTO>
+                {
+                    new UserInviteDTO("owner@test.com", UserRole.Member)
+                }
+            );
+
+            var ownerUser = new User
+            {
+                UserId = ownerId,
+                Email = "owner@test.com",
+                Username = "ownerUser",
+                PasswordHash = "hash",
+                IsActive = true
+            };
+
+            _userRepoMock
+                .Setup(r => r.GetByIdAsync(ownerId))
+                .ReturnsAsync(ownerUser);
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Organizations.UserAlreadyInOrganization);
+
+            _organizationRepoMock.Verify(r => r.AddAsync(It.IsAny<Organization>()), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldCreateOrganization_WhenNoInvites()
+        {
+            // Arrange
+            var ownerId = Guid.NewGuid();
+
+            var command = new CreateCollabOrganizationCommand(
+                Name: "Collab Org",
+                OwnerId: ownerId,
+                Invites: new List<UserInviteDTO>()
+            );
+
+            var ownerUser = new User
+            {
+                UserId = ownerId,
+                Email = "owner@test.com",
+                Username = "ownerUser",
+                PasswordHash = "hash",
+                IsActive = true
+            };
+
+            _userRepoMock
+                .Setup(r => r.GetByIdAsync(ownerId))
+                .ReturnsAsync(ownerUser);
+
+            _unitOfWorkMock
+                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(1);
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeFalse();
+            result.Value.Should().NotBe(Guid.Empty);
+
+            _organizationRepoMock.Verify(r => r.AddAsync(It.IsAny<Organization>()), Times.Once);
+            _userOrgRepoMock.Verify(r => r.AddUserToOrganizationAsync(ownerId, It.IsAny<Guid>(), UserRole.Owner), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }
