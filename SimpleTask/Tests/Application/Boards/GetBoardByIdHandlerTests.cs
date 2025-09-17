@@ -1,0 +1,100 @@
+﻿using Application.Abstractions;
+using Application.Boards.DTO;
+using Application.Boards.GetById;
+using Application.Common.Errors;
+using Domain.Modelos;
+using FluentAssertions;
+using Moq;
+using Xunit;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Tests.Application.Boards
+{
+    public class GetBoardByIdHandlerTests
+    {
+        private readonly Mock<IBoardRepository> _boardRepositoryMock;
+        private readonly GetBoardByIdQueryHandler _handler;
+
+        public GetBoardByIdHandlerTests()
+        {
+            _boardRepositoryMock = new Mock<IBoardRepository>();
+            _handler = new GetBoardByIdQueryHandler(_boardRepositoryMock.Object);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnBoardDto_WhenBoardExistsAndIsActive()
+        {
+            // Arrange
+            var boardId = Guid.NewGuid();
+            var board = new Board
+            {
+                BoardId = boardId,
+                Name = "Board 1",
+                OrganizationId = Guid.NewGuid(),
+                IsActive = true
+            };
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(board);
+
+            var query = new GetBoardByIdQuery(boardId);
+
+            // Act
+            var result = await _handler.Handle(query, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeFalse();
+            result.Value.Should().BeEquivalentTo(new BoardDTO(board.BoardId, board.Name, board.IsActive));
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnNotFoundError_WhenBoardDoesNotExist()
+        {
+            // Arrange
+            var boardId = Guid.NewGuid();
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync((Board?)null);
+
+            var query = new GetBoardByIdQuery(boardId);
+
+            // Act
+            var result = await _handler.Handle(query, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Boards.NotFound);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnNotFoundError_WhenBoardIsInactive()
+        {
+            // Arrange
+            var boardId = Guid.NewGuid();
+            var board = new Board
+            {
+                BoardId = boardId,
+                Name = "Board 1",
+                OrganizationId = Guid.NewGuid(),
+                IsActive = false
+            };
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(board);
+
+            var query = new GetBoardByIdQuery(boardId);
+
+            // Act
+            var result = await _handler.Handle(query, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Boards.NotFound);
+        }
+    }
+}
