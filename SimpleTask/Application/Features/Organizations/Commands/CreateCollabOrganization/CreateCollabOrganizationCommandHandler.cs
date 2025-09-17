@@ -50,15 +50,16 @@ namespace Application.Organizations.CreateCollabOrganization
 
             var ownerEmail = await _userRepository.GetByIdAsync(command.OwnerId);
 
-            if (command.Invites.Where(i => i.Email == ownerEmail.Email).Any())
-            {
-                return Errors.Organizations.UserAlreadyInOrganization;
-            }
 
             if (command.Invites == null || command.Invites.Count == 0)
             {
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return org.OrganizationId;
+            }
+
+            if (command.Invites.Where(i => i.Email == ownerEmail.Email).Any())
+            {
+                return Errors.Organizations.UserAlreadyInOrganization;
             }
 
             // Finalmente se procesan las invitaciones
