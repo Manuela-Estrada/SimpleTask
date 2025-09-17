@@ -33,7 +33,7 @@ namespace Infrastructure.Repositories
         public async Task<Tag?> GetByNameAsync(string name)
         {
             return await _context.Tags
-                .FirstOrDefaultAsync(t => t.Name == name);
+                .FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
         }
 
         public async Task<IEnumerable<Tag>> GetByTaskIdAsync(Guid taskId)

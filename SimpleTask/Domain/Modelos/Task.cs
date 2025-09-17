@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Domain.Modelos
 {
     public class TaskItem
@@ -5,7 +7,7 @@ namespace Domain.Modelos
         public Guid TaskId { get; set; }
         public string Title { get; set; }
         public string? Description { get; set; }
-        public TaskStatus Status { get; set; }
+        public TaskItemStatus Status { get; set; }
         public DateTime? DueDate { get; set; }
         public Guid CreatedById { get; set; }
         public User CreatedBy { get; set; }

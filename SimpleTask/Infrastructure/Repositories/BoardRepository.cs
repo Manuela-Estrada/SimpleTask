@@ -34,7 +34,7 @@ namespace Infrastructure.Repositories
         public async Task<Board?> GetByNameAsync(Guid organizationId, string name)
         {
             return await _context.Boards
-                .FirstOrDefaultAsync(b => b.OrganizationId == organizationId && b.Name == name);
+                .FirstOrDefaultAsync(b => b.OrganizationId == organizationId && b.Name.ToLower() == name.ToLower());
         }
 
         public async Task<IEnumerable<Board>> GetByOrganizationIdAsync(Guid organizationId)

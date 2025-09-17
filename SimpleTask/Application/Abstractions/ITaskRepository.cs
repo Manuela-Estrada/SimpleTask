@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Domain.Enums;
 using Domain.Modelos;
 
 namespace Application.Abstractions
@@ -12,7 +13,9 @@ namespace Application.Abstractions
         Task AddAsync(TaskItem task);
         Task<TaskItem?> GetByIdAsync(Guid taskId);
         Task<IEnumerable<TaskItem>> GetByBoardIdAsync(Guid boardId);
-        Task<IEnumerable<TaskItem>> GetByTagIdAsync(Guid tagId);
+        Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName);
+        Task<IEnumerable<TaskItem>> GetByStatusAsync(Guid boardId, TaskItemStatus status);
+
         void Update(TaskItem task);
         void Delete(Guid taskId);
     }

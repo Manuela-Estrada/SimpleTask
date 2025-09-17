@@ -1,4 +1,5 @@
 ﻿using Application.Abstractions;
+using Domain.Enums;
 using Domain.Modelos;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -38,11 +39,21 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<TaskItem>> GetByTagIdAsync(Guid tagId)
+        public async Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName)
         {
+            var normalizedTagName = tagName.ToLower();
+
             return await _context.TaskTags
-                .Where(tt => tt.TagId == tagId && tt.Task != null)
-                .Select(tt => tt.Task)
+                .Where(tt => tt.Tag != null && tt.Tag.Name.ToLower() == normalizedTagName)
+                .Include(tt => tt.Task)
+                .Select(tt => tt.Task!)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<TaskItem>> GetByStatusAsync(Guid boardId, TaskItemStatus status)
+        {
+            return await _context.Tasks
+                .Where(t => t.BoardId == boardId && t.Status == status)
                 .ToListAsync();
         }
 
