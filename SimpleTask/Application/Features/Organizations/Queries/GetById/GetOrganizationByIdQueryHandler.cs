@@ -7,7 +7,7 @@ using MediatR;
 
 namespace Application.Organizations.GetById
 {
-    public class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationByIdQuery, ErrorOr<OrganizationDTO>>
+    public sealed class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationByIdQuery, ErrorOr<OrganizationDTO>>
     {
         private readonly IOrganizationRepository _organizationRepository;
 

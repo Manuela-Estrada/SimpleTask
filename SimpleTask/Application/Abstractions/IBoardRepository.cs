@@ -11,6 +11,7 @@ namespace Application.Abstractions
     {
         Task AddAsync (Board board);
         Task<Board?> GetByIdAsync (Guid boardId);
+        Task<Board?> GetByNameAsync (Guid organizationId,string name);
         Task<IEnumerable<Board>> GetByOrganizationIdAsync (Guid organizationId);
     }
 }
