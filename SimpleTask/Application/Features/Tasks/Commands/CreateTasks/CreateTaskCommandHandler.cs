@@ -78,22 +78,25 @@ namespace Application.Tasks.CreateTask
 
             await _taskRepository.AddAsync(task);
 
-            // Procesar Tags
-            foreach (var tagDto in command.Tags)
+            // Procesar Tags solo si hay tags
+            if (command.Tags != null && command.Tags.Count > 0)
             {
-                var tag = await _tagRepository.GetByNameAsync(tagDto.Name);
-                if (tag == null)
+                foreach (var tagDto in command.Tags)
                 {
-                    tag = new Tag
+                    var tag = await _tagRepository.GetByNameAsync(tagDto.Name);
+                    if (tag == null)
                     {
-                        TagId = Guid.NewGuid(),
-                        Name = tagDto.Name,
-                        Color = tagDto.Color
-                    };
-                    await _tagRepository.AddAsync(tag);
-                }
+                        tag = new Tag
+                        {
+                            TagId = Guid.NewGuid(),
+                            Name = tagDto.Name,
+                            Color = tagDto.Color
+                        };
+                        await _tagRepository.AddAsync(tag);
+                    }
 
-                await _taskTagRepository.AddAsync(task.TaskId, tag.TagId);
+                    await _taskTagRepository.AddAsync(task.TaskId, tag.TagId);
+                }
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

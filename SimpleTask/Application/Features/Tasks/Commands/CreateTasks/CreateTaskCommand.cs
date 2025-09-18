@@ -9,10 +9,10 @@ namespace Application.Tasks.CreateTask
         string Title,
         string Description,
         TaskItemStatus Status,
-        DateTime? DueDate, // <-- Make it nullable
+        DateTime? DueDate, 
         Guid CreatedBy,
         Guid? AssignedUserId,
         Guid BoardId,
-        List<TagDTO> Tags
+        List<TagDTO>? Tags
     ) : IRequest<ErrorOr<Guid>>;
 }

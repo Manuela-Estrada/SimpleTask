@@ -18,7 +18,7 @@ namespace Application.Tasks.UpdateTasks
         DateTime? DueDate,
         Guid? AssignedUserId,
         Guid BoardId,
-        List<TagDTO> Tags
+        List<TagDTO>? Tags
     ) : IRequest<ErrorOr<Guid>>;
 
 }

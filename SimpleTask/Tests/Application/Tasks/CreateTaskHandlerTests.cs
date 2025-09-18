@@ -74,7 +74,7 @@ namespace Tests.Application.Tasks
                 CreatedBy: userId,
                 AssignedUserId: userId,
                 BoardId: boardId,
-                Tags: new List<TagDTO>()
+                Tags: null // No tags provided
             );
 
             _unitOfWorkMock
@@ -99,6 +99,66 @@ namespace Tests.Application.Tasks
                 t.IsActive == true
             )), Times.Once);
 
+            _tagRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Tag>()), Times.Never);
+            _taskTagRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldCreateTask_WhenValidCommandWithEmptyTags()
+        {
+            // Arrange
+            var userId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
+
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(userId))
+                .ReturnsAsync(new User { UserId = userId, IsActive = true });
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
+
+            var command = new CreateTaskCommand(
+                Title: "Test Task",
+                Description: "Description",
+                Status: TaskItemStatus.ToDo,
+                DueDate: DateTime.UtcNow.AddDays(1),
+                CreatedBy: userId,
+                AssignedUserId: userId,
+                BoardId: boardId,
+                Tags: new List<TagDTO>() // Empty tags list
+            );
+
+            _unitOfWorkMock
+                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(1);
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeFalse();
+            result.Value.Should().NotBeEmpty();
+
+            _taskRepositoryMock.Verify(r => r.AddAsync(It.Is<TaskItem>(t =>
+                t.Title == command.Title &&
+                t.Description == command.Description &&
+                t.Status == command.Status &&
+                t.DueDate == command.DueDate &&
+                t.CreatedById == command.CreatedBy &&
+                t.AssignedToId == command.AssignedUserId &&
+                t.BoardId == command.BoardId &&
+                t.IsActive == true
+            )), Times.Once);
+
+            _tagRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Tag>()), Times.Never);
+            _taskTagRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Never);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
@@ -250,7 +310,7 @@ namespace Tests.Application.Tasks
                 CreatedBy: userId,
                 AssignedUserId: Guid.Empty,
                 BoardId: boardId,
-                Tags: new List<TagDTO>()
+                Tags: null
             );
 
             // Act
@@ -285,7 +345,7 @@ namespace Tests.Application.Tasks
                 CreatedBy: userId,
                 AssignedUserId: userId,
                 BoardId: boardId,
-                Tags: new List<TagDTO>()
+                Tags: null
             );
 
             // Act
@@ -325,7 +385,7 @@ namespace Tests.Application.Tasks
                 CreatedBy: userId,
                 AssignedUserId: userId,
                 BoardId: boardId,
-                Tags: new List<TagDTO>()
+                Tags: null
             );
 
             // Act
@@ -365,7 +425,7 @@ namespace Tests.Application.Tasks
                 CreatedBy: userId,
                 AssignedUserId: userId,
                 BoardId: boardId,
-                Tags: new List<TagDTO>()
+                Tags: null
             );
 
             _unitOfWorkMock
@@ -409,7 +469,7 @@ namespace Tests.Application.Tasks
                 CreatedBy: userId,
                 AssignedUserId: null,
                 BoardId: boardId,
-                Tags: new List<TagDTO>()
+                Tags: null
             );
 
             _unitOfWorkMock

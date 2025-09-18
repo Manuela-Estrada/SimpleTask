@@ -185,7 +185,89 @@ namespace Tests.Application.Tasks
         }
 
         [Fact]
-        public async Task Handle_ShouldUpdateTask_WhenAssignedUserIsNull()
+        public async Task Handle_ShouldUpdateTaskAndRemoveAllTags_WhenTagsIsNull()
+        {
+            var taskId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var orgId = Guid.NewGuid();
+            var existingTags = new List<Tag>
+            {
+                new Tag { TagId = Guid.NewGuid(), Name = "Tag1", Color = TagColor.Green },
+                new Tag { TagId = Guid.NewGuid(), Name = "Tag2", Color = TagColor.Gray }
+            };
+            var command = new UpdateTaskCommand(
+                TaskId: taskId,
+                Title: "Updated Title",
+                Description: "Updated Desc",
+                Status: TaskItemStatus.InProgress,
+                DueDate: null,
+                AssignedUserId: null,
+                BoardId: boardId,
+                Tags: null // No tags provided
+            );
+
+            var task = new TaskItem { TaskId = taskId, IsActive = true, Status = TaskItemStatus.ToDo };
+            var board = new Board { BoardId = boardId, IsActive = true, OrganizationId = orgId };
+
+            _taskRepositoryMock.Setup(r => r.GetByIdAsync(taskId)).ReturnsAsync(task);
+            _boardRepositoryMock.Setup(r => r.GetByIdAsync(boardId)).ReturnsAsync(board);
+            _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+            _taskTagRepositoryMock.Setup(r => r.GetTagsByTaskIdAsync(taskId)).ReturnsAsync(existingTags);
+
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            result.IsError.Should().BeFalse();
+            result.Value.Should().Be(taskId);
+            foreach (var tag in existingTags)
+            {
+                _taskTagRepositoryMock.Verify(r => r.RemoveAsync(taskId, tag.TagId), Times.Once);
+            }
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldUpdateTaskAndRemoveAllTags_WhenTagsIsEmpty()
+        {
+            var taskId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var orgId = Guid.NewGuid();
+            var existingTags = new List<Tag>
+            {
+                new Tag { TagId = Guid.NewGuid(), Name = "Tag1", Color = TagColor.Green },
+                new Tag { TagId = Guid.NewGuid(), Name = "Tag2", Color = TagColor.Gray }
+            };
+            var command = new UpdateTaskCommand(
+                TaskId: taskId,
+                Title: "Updated Title",
+                Description: "Updated Desc",
+                Status: TaskItemStatus.InProgress,
+                DueDate: null,
+                AssignedUserId: null,
+                BoardId: boardId,
+                Tags: new List<TagDTO>() // Empty tags list
+            );
+
+            var task = new TaskItem { TaskId = taskId, IsActive = true, Status = TaskItemStatus.ToDo };
+            var board = new Board { BoardId = boardId, IsActive = true, OrganizationId = orgId };
+
+            _taskRepositoryMock.Setup(r => r.GetByIdAsync(taskId)).ReturnsAsync(task);
+            _boardRepositoryMock.Setup(r => r.GetByIdAsync(boardId)).ReturnsAsync(board);
+            _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+            _taskTagRepositoryMock.Setup(r => r.GetTagsByTaskIdAsync(taskId)).ReturnsAsync(existingTags);
+
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            result.IsError.Should().BeFalse();
+            result.Value.Should().Be(taskId);
+            foreach (var tag in existingTags)
+            {
+                _taskTagRepositoryMock.Verify(r => r.RemoveAsync(taskId, tag.TagId), Times.Once);
+            }
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldUpdateTask_WhenAssignedUserIsNullAndNoExistingTags()
         {
             var taskId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
@@ -218,7 +300,7 @@ namespace Tests.Application.Tasks
         }
 
         [Fact]
-        public async Task Handle_ShouldUpdateTask_WhenAssignedUserIsValidAndMember()
+        public async Task Handle_ShouldUpdateTaskAndTags_WhenTagsAreProvided()
         {
             var taskId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
@@ -238,19 +320,22 @@ namespace Tests.Application.Tasks
             var task = new TaskItem { TaskId = taskId, IsActive = true, Status = TaskItemStatus.ToDo };
             var board = new Board { BoardId = boardId, IsActive = true, OrganizationId = orgId };
             var user = new User { UserId = assignedId, IsActive = true };
+            var existingTags = new List<Tag>();
 
             _taskRepositoryMock.Setup(r => r.GetByIdAsync(taskId)).ReturnsAsync(task);
             _boardRepositoryMock.Setup(r => r.GetByIdAsync(boardId)).ReturnsAsync(board);
             _userRepositoryMock.Setup(r => r.GetByIdAsync(assignedId)).ReturnsAsync(user);
             _userOrganizationRepositoryMock.Setup(r => r.IsUserInOrganizationAsync(assignedId, orgId)).ReturnsAsync(true);
             _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-            _taskTagRepositoryMock.Setup(r => r.GetTagsByTaskIdAsync(taskId)).ReturnsAsync(new List<Tag>());
+            _taskTagRepositoryMock.Setup(r => r.GetTagsByTaskIdAsync(taskId)).ReturnsAsync(existingTags);
+            _tagRepositoryMock.Setup(r => r.GetByNameAsync("Tag1")).ReturnsAsync((Tag?)null);
 
             var result = await _handler.Handle(command, CancellationToken.None);
 
             result.IsError.Should().BeFalse();
             result.Value.Should().Be(taskId);
-            _taskRepositoryMock.Verify(r => r.GetByIdAsync(taskId), Times.Once);
+            _tagRepositoryMock.Verify(r => r.AddAsync(It.Is<Tag>(t => t.Name == "Tag1" && t.Color == TagColor.Green)), Times.Once);
+            _taskTagRepositoryMock.Verify(r => r.AddAsync(taskId, It.IsAny<Guid>()), Times.Once);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
     }

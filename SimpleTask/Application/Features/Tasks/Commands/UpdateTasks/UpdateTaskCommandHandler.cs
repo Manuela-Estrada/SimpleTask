@@ -86,37 +86,54 @@ namespace Application.Tasks.UpdateTasks
             task.BoardId = command.BoardId;
 
             // Actualizar tags
-            var existingTags = await _taskTagRepository.GetTagsByTaskIdAsync(task.TaskId);
+            var existingTags = (await _taskTagRepository.GetTagsByTaskIdAsync(task.TaskId)).ToList();
 
-            // Eliminar los que ya no están en el request
-            foreach (var oldTag in existingTags)
+            // Si el request no trae tags, eliminamos todos los existentes
+            if (command.Tags == null || !command.Tags.Any())
             {
-                if (!command.Tags.Any(t => t.Name.Equals(oldTag.Name, StringComparison.OrdinalIgnoreCase)))
+                foreach (var oldTag in existingTags)
                 {
                     await _taskTagRepository.RemoveAsync(task.TaskId, oldTag.TagId);
                 }
             }
-
-            // Agregar nuevos o vincular existentes
-            foreach (var tagDto in command.Tags)
+            else
             {
-                var tag = await _tagRepository.GetByNameAsync(tagDto.Name);
-                if (tag == null)
+                // Eliminar los que ya no están en el request
+                if (existingTags.Any())
                 {
-                    tag = new Tag
+                    foreach (var oldTag in existingTags)
                     {
-                        TagId = Guid.NewGuid(),
-                        Name = tagDto.Name,
-                        Color = tagDto.Color
-                    };
-                    await _tagRepository.AddAsync(tag);
+                        if (!command.Tags.Any(t =>
+                            t.Name.Equals(oldTag.Name, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            await _taskTagRepository.RemoveAsync(task.TaskId, oldTag.TagId);
+                        }
+                    }
                 }
 
-                if (!existingTags.Any(et => et.Name.Equals(tag.Name, StringComparison.OrdinalIgnoreCase)))
+                // Agregar nuevos o vincular existentes
+                foreach (var tagDto in command.Tags)
                 {
-                    await _taskTagRepository.AddAsync(task.TaskId, tag.TagId);
+                    var tag = await _tagRepository.GetByNameAsync(tagDto.Name);
+                    if (tag == null)
+                    {
+                        tag = new Tag
+                        {
+                            TagId = Guid.NewGuid(),
+                            Name = tagDto.Name,
+                            Color = tagDto.Color
+                        };
+                        await _tagRepository.AddAsync(tag);
+                    }
+
+                    if (!existingTags.Any(et =>
+                        et.Name.Equals(tag.Name, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        await _taskTagRepository.AddAsync(task.TaskId, tag.TagId);
+                    }
                 }
             }
+
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
