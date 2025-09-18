@@ -20,6 +20,7 @@ namespace Tests.Application.Tasks
         private readonly Mock<ITagRepository> _tagRepositoryMock;
         private readonly Mock<ITaskTagRepository> _taskTagRepositoryMock;
         private readonly Mock<IUserRepository> _userRepositoryMock;
+        private readonly Mock<IUserOrganizationRepository> _userOrganizationRepositoryMock;
         private readonly Mock<IBoardRepository> _boardRepositoryMock;
         private readonly Mock<IUnitOfWork> _unitOfWorkMock;
         private readonly CreateTaskCommandHandler _handler;
@@ -30,6 +31,7 @@ namespace Tests.Application.Tasks
             _tagRepositoryMock = new Mock<ITagRepository>();
             _taskTagRepositoryMock = new Mock<ITaskTagRepository>();
             _userRepositoryMock = new Mock<IUserRepository>();
+            _userOrganizationRepositoryMock = new Mock<IUserOrganizationRepository>();
             _boardRepositoryMock = new Mock<IBoardRepository>();
             _unitOfWorkMock = new Mock<IUnitOfWork>();
 
@@ -38,6 +40,7 @@ namespace Tests.Application.Tasks
                 _tagRepositoryMock.Object,
                 _taskTagRepositoryMock.Object,
                 _userRepositoryMock.Object,
+                _userOrganizationRepositoryMock.Object,
                 _boardRepositoryMock.Object,
                 _unitOfWorkMock.Object
             );
@@ -49,18 +52,19 @@ namespace Tests.Application.Tasks
             // Arrange
             var userId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
 
             _userRepositoryMock
                 .Setup(r => r.GetByIdAsync(userId))
                 .ReturnsAsync(new User { UserId = userId, IsActive = true });
 
-            _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
-                .ReturnsAsync(new User { UserId = userId, IsActive = true });
-
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
-                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true });
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
 
             var command = new CreateTaskCommand(
                 Title: "Test Task",
@@ -104,18 +108,19 @@ namespace Tests.Application.Tasks
             // Arrange
             var userId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
 
             _userRepositoryMock
                 .Setup(r => r.GetByIdAsync(userId))
                 .ReturnsAsync(new User { UserId = userId, IsActive = true });
 
-            _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
-                .ReturnsAsync(new User { UserId = userId, IsActive = true });
-
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
-                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true });
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
 
             var command = new CreateTaskCommand(
                 Title: "Task with tags",
@@ -162,18 +167,19 @@ namespace Tests.Application.Tasks
             // Arrange
             var userId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
 
             _userRepositoryMock
                 .Setup(r => r.GetByIdAsync(userId))
                 .ReturnsAsync(new User { UserId = userId, IsActive = true });
 
-            _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
-                .ReturnsAsync(new User { UserId = userId, IsActive = true });
-
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
-                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true });
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
 
             var command = new CreateTaskCommand(
                 Title: "Task with existing tags",
@@ -217,11 +223,12 @@ namespace Tests.Application.Tasks
         }
 
         [Fact]
-        public async Task Handle_ShouldCreateTask_WhenAssignedUserIsNull()
+        public async Task Handle_ShouldReturnError_WhenAssignedUserIsNotFound()
         {
             // Arrange
             var userId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
 
             _userRepositoryMock
                 .Setup(r => r.GetByIdAsync(userId))
@@ -233,7 +240,7 @@ namespace Tests.Application.Tasks
 
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
-                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true });
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
 
             var command = new CreateTaskCommand(
                 Title: "Task without assigned user",
@@ -246,10 +253,6 @@ namespace Tests.Application.Tasks
                 Tags: new List<TagDTO>()
             );
 
-            _unitOfWorkMock
-                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(1);
-
             // Act
             var result = await _handler.Handle(command, CancellationToken.None);
 
@@ -260,15 +263,11 @@ namespace Tests.Application.Tasks
         }
 
         [Fact]
-        public async Task Handle_ShouldCreateTask_WhenDueDateIsNull()
+        public async Task Handle_ShouldReturnError_WhenBoardIsNotFound()
         {
             // Arrange
             var userId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
-
-            _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(userId))
-                .ReturnsAsync(new User { UserId = userId, IsActive = true });
 
             _userRepositoryMock
                 .Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
@@ -276,7 +275,87 @@ namespace Tests.Application.Tasks
 
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
-                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true });
+                .ReturnsAsync((Board?)null);
+
+            var command = new CreateTaskCommand(
+                Title: "Task with missing board",
+                Description: "Description",
+                Status: TaskItemStatus.ToDo,
+                DueDate: DateTime.UtcNow.AddDays(1),
+                CreatedBy: userId,
+                AssignedUserId: userId,
+                BoardId: boardId,
+                Tags: new List<TagDTO>()
+            );
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Boards.NotFound);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnError_WhenAssignedUserIsNotMemberOfOrganization()
+        {
+            // Arrange
+            var userId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
+
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(userId))
+                .ReturnsAsync(new User { UserId = userId, IsActive = true });
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(false);
+
+            var command = new CreateTaskCommand(
+                Title: "Task with non-member assigned user",
+                Description: "Description",
+                Status: TaskItemStatus.ToDo,
+                DueDate: DateTime.UtcNow.AddDays(1),
+                CreatedBy: userId,
+                AssignedUserId: userId,
+                BoardId: boardId,
+                Tags: new List<TagDTO>()
+            );
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Tasks.UserIsNotMember);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldCreateTask_WhenDueDateIsNull()
+        {
+            // Arrange
+            var userId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
+
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(userId))
+                .ReturnsAsync(new User { UserId = userId, IsActive = true });
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
 
             var command = new CreateTaskCommand(
                 Title: "Task without due date",
@@ -302,6 +381,50 @@ namespace Tests.Application.Tasks
 
             _taskRepositoryMock.Verify(r => r.AddAsync(It.Is<TaskItem>(t =>
                 t.DueDate == null
+            )), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldCreateTask_WhenAssignedUserIsNull()
+        {
+            // Arrange
+            var userId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
+
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(userId))
+                .ReturnsAsync(new User { UserId = userId, IsActive = true });
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            var command = new CreateTaskCommand(
+                Title: "Task without assigned user",
+                Description: "Description",
+                Status: TaskItemStatus.ToDo,
+                DueDate: DateTime.UtcNow.AddDays(1),
+                CreatedBy: userId,
+                AssignedUserId: null,
+                BoardId: boardId,
+                Tags: new List<TagDTO>()
+            );
+
+            _unitOfWorkMock
+                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(1);
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeFalse();
+            result.Value.Should().NotBeEmpty();
+
+            _taskRepositoryMock.Verify(r => r.AddAsync(It.Is<TaskItem>(t =>
+                t.AssignedToId == null
             )), Times.Once);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }

@@ -11,7 +11,7 @@ namespace Application.Tasks.CreateTask
         TaskItemStatus Status,
         DateTime? DueDate, // <-- Make it nullable
         Guid CreatedBy,
-        Guid AssignedUserId,
+        Guid? AssignedUserId,
         Guid BoardId,
         List<TagDTO> Tags
     ) : IRequest<ErrorOr<Guid>>;

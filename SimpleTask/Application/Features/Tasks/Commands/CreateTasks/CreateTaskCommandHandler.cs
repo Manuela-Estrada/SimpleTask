@@ -12,6 +12,7 @@ namespace Application.Tasks.CreateTask
         private readonly ITagRepository _tagRepository;
         private readonly ITaskTagRepository _taskTagRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IUserOrganizationRepository _userOrganizationRepository;
         private readonly IBoardRepository _boardRepository;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -20,6 +21,7 @@ namespace Application.Tasks.CreateTask
             ITagRepository tagRepository,
             ITaskTagRepository taskTagRepository,
             IUserRepository userRepository,
+            IUserOrganizationRepository userOrganizationRepository,
             IBoardRepository boardRepository,
             IUnitOfWork unitOfWork)
         {
@@ -27,6 +29,7 @@ namespace Application.Tasks.CreateTask
             _tagRepository = tagRepository;
             _taskTagRepository = taskTagRepository;
             _userRepository = userRepository;
+            _userOrganizationRepository = userOrganizationRepository;
             _boardRepository = boardRepository;
             _unitOfWork = unitOfWork;
         }
@@ -34,18 +37,30 @@ namespace Application.Tasks.CreateTask
         public async Task<ErrorOr<Guid>> Handle(CreateTaskCommand command, CancellationToken cancellationToken)
         {
             var createdBy = await _userRepository.GetByIdAsync(command.CreatedBy);
-            var assignedTo = await _userRepository.GetByIdAsync(command.AssignedUserId);
             var board = await _boardRepository.GetByIdAsync(command.BoardId);
+
+            if (board == null || !board.IsActive)
+            {
+                return Errors.Boards.NotFound;
+            }
 
             if (createdBy == null || !createdBy.IsActive)
             {
                 return Errors.Users.UserNotFound;
-            } else if (assignedTo == null || !assignedTo.IsActive)
+            }
+
+            if (command.AssignedUserId != null)
             {
-                return Errors.Users.UserNotFound;
-            } else if (board == null || !board.IsActive)
-            {
-                return Errors.Boards.NotFound;
+                var assignedTo = await _userRepository.GetByIdAsync(command.AssignedUserId.Value);
+
+                if (assignedTo == null || !assignedTo.IsActive)
+                    return Errors.Users.UserNotFound;
+
+                var isMember = await _userOrganizationRepository
+                    .IsUserInOrganizationAsync(command.AssignedUserId.Value, board.OrganizationId);
+
+                if (!isMember)
+                    return Errors.Tasks.UserIsNotMember;
             }
 
             var task = new TaskItem

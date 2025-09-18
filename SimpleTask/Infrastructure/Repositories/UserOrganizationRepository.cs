@@ -42,5 +42,11 @@ namespace Infrastructure.Repositories
             _context.UserOrganizations.Remove(userOrganization);
             return true;
         }
+
+        public async Task<bool> IsUserInOrganizationAsync(Guid userId, Guid organizationId)
+        {
+            return await _context.UserOrganizations
+                .AnyAsync(uo => uo.UserId == userId && uo.OrganizationId == organizationId);
+        }
     }
 }

@@ -10,6 +10,10 @@ namespace Application.Common.Errors
                 code: "Task.NotFound",
                 description: "The task was not found.");
 
+            public static Error TaskAlreadyCompleted => Error.Validation(
+                code: "Task.AlreadyCompleted",
+                description: "Completed tasks cannot be updated.");
+
             public static Error InvalidDueDate => Error.Validation(
                 code: "Task.InvalidDueDate",
                 description: "The due date must be in the future.");
@@ -25,6 +29,10 @@ namespace Application.Common.Errors
             public static Error UnauthorizedAssignment => Error.Unauthorized(
                 code: "Task.UnauthorizedAssignment",
                 description: "You are not authorized to assign this member to the task.");
+
+            public static Error UserIsNotMember => Error.Validation(
+                code: "Task.UserIsNotMember",
+                description: "You're trying to assign a task to a user outside of the organization, add them first to realize this task");
 
             public static Error TagLimitExceeded => Error.Validation(
                 code: "Task.TagLimitExceeded",
