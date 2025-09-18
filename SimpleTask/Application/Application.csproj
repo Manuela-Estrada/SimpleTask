@@ -19,7 +19,11 @@
 
   <ItemGroup>
     <Folder Include="Features\Tasks\DTO\" />
-    <Folder Include="Features\Tasks\Queries\" />
+    <Folder Include="Features\Tasks\Queries\GetById\" />
+    <Folder Include="Features\Tasks\Queries\GetByTagName\" />
+    <Folder Include="Features\Tasks\Queries\GetByStatus\" />
+    <Folder Include="Features\Tasks\Queries\GetByTitle\" />
+    <Folder Include="Features\Tasks\Queries\GetByMember\" />
   </ItemGroup>
 
   <PropertyGroup>

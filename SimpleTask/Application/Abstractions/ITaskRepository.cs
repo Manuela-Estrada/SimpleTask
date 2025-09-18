@@ -14,7 +14,9 @@ namespace Application.Abstractions
         Task<TaskItem?> GetByIdAsync(Guid taskId);
         Task<IEnumerable<TaskItem>> GetByBoardIdAsync(Guid boardId);
         Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName);
-        Task<IEnumerable<TaskItem>> GetByStatusAsync(Guid boardId, TaskItemStatus status);
+        Task<IEnumerable<TaskItem>> GetByStatusAsync(TaskItemStatus status, Guid boardId);
+        Task<IEnumerable<TaskItem>> GetByNameAsync(string name, Guid boardId);
+        Task<IEnumerable<TaskItem>> GetByAssignedUserIdAsync(Guid userId, Guid boardId);
 
         void Update(TaskItem task);
         void Delete(Guid taskId);

@@ -50,10 +50,26 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<TaskItem>> GetByStatusAsync(Guid boardId, TaskItemStatus status)
+        public async Task<IEnumerable<TaskItem>> GetByStatusAsync(TaskItemStatus status, Guid boardId)
         {
             return await _context.Tasks
-                .Where(t => t.BoardId == boardId && t.Status == status)
+                .Where(t => t.BoardId == boardId && t.Status == status && t.IsActive)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<TaskItem>> GetByNameAsync(string name, Guid boardId)
+        {
+            return await _context.Tasks
+                .Where(t => t.BoardId == boardId &&
+                            t.IsActive &&
+                            t.Title.ToLower().Contains(name.ToLower()))
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<TaskItem>> GetByAssignedUserIdAsync(Guid userId, Guid boardId)
+        {
+            return await _context.Tasks
+                .Where(t => t.BoardId == boardId && t.AssignedToId == userId && t.IsActive)
                 .ToListAsync();
         }
 
