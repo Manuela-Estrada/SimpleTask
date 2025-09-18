@@ -17,15 +17,6 @@
     <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Tasks\DTO\" />
-    <Folder Include="Features\Tasks\Queries\GetById\" />
-    <Folder Include="Features\Tasks\Queries\GetByTagName\" />
-    <Folder Include="Features\Tasks\Queries\GetByStatus\" />
-    <Folder Include="Features\Tasks\Queries\GetByTitle\" />
-    <Folder Include="Features\Tasks\Queries\GetByMember\" />
-  </ItemGroup>
-
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

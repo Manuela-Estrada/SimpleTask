@@ -13,7 +13,8 @@ namespace Application.Abstractions
         Task AddAsync(TaskItem task);
         Task<TaskItem?> GetByIdAsync(Guid taskId);
         Task<IEnumerable<TaskItem>> GetByBoardIdAsync(Guid boardId);
-        Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName);
+        Task<List<TaskItem>> GetByBoardIdAndStatusAsync(Guid boardId, TaskItemStatus status);
+        Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName, Guid boardId);
         Task<IEnumerable<TaskItem>> GetByStatusAsync(TaskItemStatus status, Guid boardId);
         Task<IEnumerable<TaskItem>> GetByNameAsync(string name, Guid boardId);
         Task<IEnumerable<TaskItem>> GetByAssignedUserIdAsync(Guid userId, Guid boardId);

@@ -35,16 +35,22 @@ namespace Infrastructure.Repositories
         public async Task<IEnumerable<TaskItem>> GetByBoardIdAsync(Guid boardId)
         {
             return await _context.Tasks
-                .Where(t => t.BoardId == boardId)
+                .Where(t => t.BoardId == boardId && t.IsActive)
+                .ToListAsync();
+        }
+        public async Task<List<TaskItem>> GetByBoardIdAndStatusAsync(Guid boardId, TaskItemStatus status)
+        {
+            return await _context.Tasks
+                .Where(t => t.BoardId == boardId && t.Status == status && t.IsActive)
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName)
+        public async Task<IEnumerable<TaskItem>> GetByTagNameAsync(string tagName, Guid boardId)
         {
             var normalizedTagName = tagName.ToLower();
 
             return await _context.TaskTags
-                .Where(tt => tt.Tag != null && tt.Tag.Name.ToLower() == normalizedTagName)
+                .Where(tt => tt.Tag != null && tt.Tag.Name.ToLower() == normalizedTagName && tt.Task.BoardId == boardId && tt.Task.IsActive)
                 .Include(tt => tt.Task)
                 .Select(tt => tt.Task!)
                 .ToListAsync();

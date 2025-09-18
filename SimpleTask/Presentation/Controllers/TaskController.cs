@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Application.Tasks.CreateTask;
 using Application.Tasks.UpdateTasks;
 using Application.Tasks.DeleteTasks;
+using Application.Tasks.GetById;
+using Application.Tasks.GetFiltered;
 using ErrorOr;
 
 namespace Presentation.Controllers
@@ -52,6 +54,28 @@ namespace Presentation.Controllers
 
             return result.Match(
                 taskId => Ok(new { TaskId = taskId }),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetTaskByIdQuery(id), cancellationToken);
+
+            return result.Match(
+                taskDto => Ok(taskDto),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpGet("filtered")]
+        public async Task<IActionResult> GetFiltered([FromQuery] GetFilteredTasksQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return result.Match(
+                tasks => Ok(tasks),
                 errors => Problem(errors)
             );
         }
