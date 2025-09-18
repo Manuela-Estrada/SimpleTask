@@ -12,22 +12,31 @@ using System.Threading.Tasks;
 
 namespace Application.Tasks.UpdateTasks
 {
-    public class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand, ErrorOr<Guid>>
+    public sealed class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand, ErrorOr<Guid>>
     {
         private readonly ITaskRepository _taskRepository;
         private readonly ITagRepository _tagRepository;
         private readonly ITaskTagRepository _taskTagRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IUserOrganizationRepository _userOrganizationRepository;
+        private readonly IBoardRepository _boardRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public UpdateTaskCommandHandler(
             ITaskRepository taskRepository,
             ITagRepository tagRepository,
             ITaskTagRepository taskTagRepository,
+            IUserRepository userRepository,
+            IUserOrganizationRepository userOrganizationRepository,
+            IBoardRepository boardRepository,
             IUnitOfWork unitOfWork)
         {
             _taskRepository = taskRepository;
             _tagRepository = tagRepository;
             _taskTagRepository = taskTagRepository;
+            _userRepository = userRepository;
+            _userOrganizationRepository = userOrganizationRepository;
+            _boardRepository = boardRepository;
             _unitOfWork = unitOfWork;
         }
 
@@ -39,10 +48,33 @@ namespace Application.Tasks.UpdateTasks
                 return Errors.Tasks.TaskNotFound;
             }
 
-            //no se puede modificar si ya está completada
+            // No se puede modificar si ya está completada
             if (task.Status == TaskItemStatus.Done)
             {
                 return Errors.Tasks.TaskAlreadyCompleted;
+            }
+
+            // Validar que el board existe y está activo
+            var board = await _boardRepository.GetByIdAsync(command.BoardId);
+            if (board == null || !board.IsActive)
+            {
+                return Errors.Boards.NotFound;
+            }
+
+            // Validar usuario asignado si AssignedUserId no es null
+            if (command.AssignedUserId != null)
+            {
+                var assignedTo = await _userRepository.GetByIdAsync(command.AssignedUserId.Value);
+                if (assignedTo == null || !assignedTo.IsActive)
+                {
+                    return Errors.Users.UserNotFound;
+                }
+
+                var isMember = await _userOrganizationRepository.IsUserInOrganizationAsync(command.AssignedUserId.Value, board.OrganizationId);
+                if (!isMember)
+                {
+                    return Errors.Tasks.UserIsNotMember;
+                }
             }
 
             // Actualizar propiedades básicas
@@ -51,6 +83,7 @@ namespace Application.Tasks.UpdateTasks
             task.Status = command.Status;
             task.DueDate = command.DueDate;
             task.AssignedToId = command.AssignedUserId;
+            task.BoardId = command.BoardId;
 
             // Actualizar tags
             var existingTags = await _taskTagRepository.GetTagsByTaskIdAsync(task.TaskId);
@@ -90,5 +123,4 @@ namespace Application.Tasks.UpdateTasks
             return task.TaskId;
         }
     }
-
 }
