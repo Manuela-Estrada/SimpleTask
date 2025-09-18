@@ -15,14 +15,14 @@ using Xunit;
 
 namespace Tests.Application.Tasks
 {
-    public class GetFilteredTasksQueryHandlerTests
+    public class GetFilteredTasksHandlerTests
     {
         private readonly Mock<ITaskRepository> _taskRepositoryMock;
         private readonly Mock<ITaskTagRepository> _taskTagRepositoryMock;
         private readonly Mock<IUserRepository> _userRepositoryMock;
         private readonly GetFilteredTasksQueryHandler _handler;
 
-        public GetFilteredTasksQueryHandlerTests()
+        public GetFilteredTasksHandlerTests()
         {
             _taskRepositoryMock = new Mock<ITaskRepository>();
             _taskTagRepositoryMock = new Mock<ITaskTagRepository>();

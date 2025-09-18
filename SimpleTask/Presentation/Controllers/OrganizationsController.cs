@@ -5,6 +5,7 @@ using Application.Organizations.CreatePersonalOrganization;
 using Application.Organizations.CreateCollabOrganization;
 using Application.Organizations.GetById;
 using Application.Organizations.GetByUserId;
+using Application.Organizations.AddUserToOrganization;
 using ErrorOr;
 
 namespace Presentation.Controllers
@@ -59,6 +60,19 @@ namespace Presentation.Controllers
 
             return result.Match(
                 orgs => Ok(orgs),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpPost("{organizationId}/addUser")]
+        public async Task<IActionResult> AddUserToOrganization(Guid organizationId, [FromBody] AddUserToOrganizationCommand command, CancellationToken cancellationToken)
+        {
+            command = command with { OrganizationId = organizationId };
+
+            var result = await _mediator.Send(command, cancellationToken);
+
+            return result.Match(
+                success => Ok(new { Success = success }),
                 errors => Problem(errors)
             );
         }
