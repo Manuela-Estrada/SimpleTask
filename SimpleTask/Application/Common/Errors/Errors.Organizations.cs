@@ -14,6 +14,10 @@ namespace Application.Common.Errors
                 code: "Organization.NotFound",
                 description: "The organization was not found.");
 
+            public static Error NoUsersFound => Error.NotFound(
+                code: "Organization.NoUsersFound",
+                description: "No users found in the organization.");
+
             public static Error UserAlreadyInOrganization => Error.Conflict(
                 code: "Organization.UserAlreadyInOrganization",
                 description: "The user is already a member of this organization.");

@@ -48,5 +48,12 @@ namespace Infrastructure.Repositories
             return await _context.UserOrganizations
                 .AnyAsync(uo => uo.UserId == userId && uo.OrganizationId == organizationId);
         }
+        public async Task<List<UserOrganization>> GetUsersByOrganizationIdAsync(Guid organizationId)
+        {
+            return await _context.UserOrganizations
+                .Where(uo => uo.OrganizationId == organizationId)
+                .ToListAsync();
+        }
+
     }
 }

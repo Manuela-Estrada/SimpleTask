@@ -1,5 +1,6 @@
 ﻿using Application.Users.GetByEmail;
 using Application.Users.GetById;
+using Application.Users.GetByOrganization;
 using Application.Users.Register;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -48,5 +49,18 @@ namespace Presentation.Controllers
                 errors => Problem(errors)
             );
         }
+
+        [HttpGet("{organizationId}/users")]
+        public async Task<IActionResult> GetUsersByOrganization(Guid organizationId, CancellationToken cancellationToken)
+        {
+            var query = new GetUsersByOrganizationQuery(organizationId);
+            var result = await _mediator.Send(query, cancellationToken);
+
+            return result.Match(
+                users => Ok(users),
+                errors => Problem(errors)
+            );
+        }
+
     }
 }

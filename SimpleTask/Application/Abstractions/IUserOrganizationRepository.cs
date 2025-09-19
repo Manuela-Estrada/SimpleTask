@@ -1,4 +1,5 @@
 ﻿using Domain.Enums;
+using Domain.Modelos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +12,8 @@ namespace Application.Abstractions
     {
         Task AddUserToOrganizationAsync(Guid userId, Guid organizationId, UserRole rol);
         Task<bool> RemoveUserFromOrganizationAsync(Guid userId, Guid organizationId);
-
         Task<bool> IsUserInOrganizationAsync(Guid userId, Guid organizationId);
+        Task<List<UserOrganization>> GetUsersByOrganizationIdAsync(Guid organizationId);
+
     }
 }
