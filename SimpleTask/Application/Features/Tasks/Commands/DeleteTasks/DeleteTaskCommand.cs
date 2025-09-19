@@ -10,6 +10,7 @@ namespace Application.Tasks.DeleteTasks
 {
     public record DeleteTaskCommand
     (
-        Guid TaskId
+        Guid TaskId,
+        Guid RequestingUserId
     ) : IRequest<ErrorOr<Guid>>;
 }

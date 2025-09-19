@@ -29,6 +29,11 @@ namespace Application.Tasks.DeleteTasks
                 return Errors.Tasks.TaskNotFound;
             }
 
+            if (task.CreatedById != command.RequestingUserId)
+            {
+                return Errors.Tasks.UnauthorizedDelete;
+            }
+
             // Soft delete: marcar la tarea como inactiva
             task.IsActive = false;
             _taskRepository.Update(task);
