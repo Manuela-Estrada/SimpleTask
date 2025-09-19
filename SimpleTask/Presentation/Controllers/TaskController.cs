@@ -47,9 +47,11 @@ namespace Presentation.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Delete(Guid taskId, CancellationToken cancellationToken)
         {
-            var command = new DeleteTaskCommand(id);
+            var userId = Guid.Parse(User.FindFirst("sub")!.Value);
+
+            var command = new DeleteTaskCommand(userId, taskId);
             var result = await _mediator.Send(command, cancellationToken);
 
             return result.Match(

@@ -30,6 +30,10 @@ namespace Application.Common.Errors
                 code: "Task.UnauthorizedAssignment",
                 description: "You are not authorized to assign this member to the task.");
 
+            public static Error UnauthorizedDelete => Error.Unauthorized(
+                code: "Task.UnauthorizedDelete",
+                description: "Only the task creator can delete this task.");
+
             public static Error UserIsNotMember => Error.Validation(
                 code: "Task.UserIsNotMember",
                 description: "You're trying to assign a task to a user outside of the organization, add them first to realize this task");
