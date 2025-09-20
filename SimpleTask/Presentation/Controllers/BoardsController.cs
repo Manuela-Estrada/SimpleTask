@@ -5,9 +5,11 @@ using Application.Boards.GetById;
 using Application.Boards.GetByName;
 using Application.Boards.GetByOrganization;
 using ErrorOr;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     public class BoardsController : ApiController
     {

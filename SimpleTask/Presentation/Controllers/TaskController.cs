@@ -6,9 +6,11 @@ using Application.Tasks.DeleteTasks;
 using Application.Tasks.GetById;
 using Application.Tasks.GetFiltered;
 using ErrorOr;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     public class TaskController : ApiController
     {

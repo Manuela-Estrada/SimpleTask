@@ -31,6 +31,7 @@ namespace Presentation.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetById(Guid id)
         {
             var result = await _mediator.Send(new GetUserByIdQuery(id));
@@ -42,6 +43,7 @@ namespace Presentation.Controllers
         }
 
         [HttpGet("byEmail")]
+        [Authorize]
         public async Task<IActionResult> GetByEmail(string email)
         {
             var result = await _mediator.Send(new GetUserByEmailQuery(email));
@@ -53,6 +55,7 @@ namespace Presentation.Controllers
         }
 
         [HttpGet("{organizationId}/users")]
+        [Authorize]
         public async Task<IActionResult> GetUsersByOrganization(Guid organizationId, CancellationToken cancellationToken)
         {
             var query = new GetUsersByOrganizationQuery(organizationId);

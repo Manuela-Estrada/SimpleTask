@@ -7,9 +7,11 @@ using Application.Organizations.GetById;
 using Application.Organizations.GetByUserId;
 using Application.Organizations.AddUserToOrganization;
 using ErrorOr;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     public class OrganizationsController : ApiController
     {

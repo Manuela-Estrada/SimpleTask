@@ -22,7 +22,7 @@ namespace Infrastructure.Identity
             string username,
             IEnumerable<Guid> organizationIds)
         {
-            var secret = _config["Jwt:Secret"]
+            var secret = _config["Jwt:Key"]
                 ?? throw new InvalidOperationException("Jwt:Secret not configured");
             var issuer = _config["Jwt:Issuer"] ?? "your-app";
             var audience = _config["Jwt:Audience"] ?? "your-app-audience";
