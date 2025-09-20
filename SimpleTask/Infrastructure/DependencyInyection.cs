@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions;
 using Infrastructure.Identity;
+using Infrastructure.Identity.Tokens;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,7 @@ namespace Infrastructure
             services.AddScoped<ITagRepository, TagRepository>();
             services.AddScoped<ITaskTagRepository, TaskTagRepository>();
             services.AddScoped<IPasswordHasher, PasswordHasher>();
+            services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
             return services;
         }
