@@ -1,7 +1,8 @@
 ﻿using Application.Abstractions;
-using Application.Tasks.CreateTask;
-using Application.Tags.DTO;
 using Application.Common.Errors;
+using Application.Tags.DTO;
+using Application.Tasks.CreateTask;
+using Domain.Enums;
 using Domain.Modelos;
 using FluentAssertions;
 using Moq;
@@ -10,7 +11,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using Domain.Enums;
+using static Application.Common.Errors.Errors;
 
 namespace Tests.Application.Tasks
 {
@@ -302,6 +303,11 @@ namespace Tests.Application.Tasks
                 .Setup(r => r.GetByIdAsync(boardId))
                 .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
 
+            // Ensure creator is a member of the organization
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
+
             var command = new CreateTaskCommand(
                 Title: "Task without assigned user",
                 Description: "Description",
@@ -328,6 +334,7 @@ namespace Tests.Application.Tasks
             // Arrange
             var userId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
 
             _userRepositoryMock
                 .Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
@@ -336,6 +343,10 @@ namespace Tests.Application.Tasks
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
                 .ReturnsAsync((Board?)null);
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
 
             var command = new CreateTaskCommand(
                 Title: "Task with missing board",
@@ -361,20 +372,34 @@ namespace Tests.Application.Tasks
         public async Task Handle_ShouldReturnError_WhenAssignedUserIsNotMemberOfOrganization()
         {
             // Arrange
-            var userId = Guid.NewGuid();
+            var creatorId = Guid.NewGuid();
+            var assignedUserId = Guid.NewGuid();
             var boardId = Guid.NewGuid();
             var organizationId = Guid.NewGuid();
 
+            // Creator exists and is active
             _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(userId))
-                .ReturnsAsync(new User { UserId = userId, IsActive = true });
+                .Setup(r => r.GetByIdAsync(creatorId))
+                .ReturnsAsync(new User { UserId = creatorId, IsActive = true });
 
+            // Assigned user exists and is active
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(assignedUserId))
+                .ReturnsAsync(new User { UserId = assignedUserId, IsActive = true });
+
+            // Board exists and is active
             _boardRepositoryMock
                 .Setup(r => r.GetByIdAsync(boardId))
                 .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
 
+            // Creator is a member of the organization
             _userOrganizationRepositoryMock
-                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .Setup(r => r.IsUserInOrganizationAsync(creatorId, organizationId))
+                .ReturnsAsync(true);
+
+            // Assigned user is NOT a member of the organization
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(assignedUserId, organizationId))
                 .ReturnsAsync(false);
 
             var command = new CreateTaskCommand(
@@ -382,8 +407,8 @@ namespace Tests.Application.Tasks
                 Description: "Description",
                 Status: TaskItemStatus.ToDo,
                 DueDate: DateTime.UtcNow.AddDays(1),
-                CreatedBy: userId,
-                AssignedUserId: userId,
+                CreatedBy: creatorId,
+                AssignedUserId: assignedUserId,
                 BoardId: boardId,
                 Tags: null
             );
@@ -461,6 +486,11 @@ namespace Tests.Application.Tasks
                 .Setup(r => r.GetByIdAsync(boardId))
                 .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
 
+            // Add this setup to ensure the creator is a member of the organization
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(true);
+
             var command = new CreateTaskCommand(
                 Title: "Task without assigned user",
                 Description: "Description",
@@ -487,6 +517,46 @@ namespace Tests.Application.Tasks
                 t.AssignedToId == null
             )), Times.Once);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnError_WhenCreatorIsNotMemberOfOrganization()
+        {
+            // Arrange
+            var userId = Guid.NewGuid();
+            var boardId = Guid.NewGuid();
+            var organizationId = Guid.NewGuid();
+
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(userId))
+                .ReturnsAsync(new User { UserId = userId, IsActive = true });
+
+            _boardRepositoryMock
+                .Setup(r => r.GetByIdAsync(boardId))
+                .ReturnsAsync(new Board { BoardId = boardId, IsActive = true, OrganizationId = organizationId });
+
+            _userOrganizationRepositoryMock
+                .Setup(r => r.IsUserInOrganizationAsync(userId, organizationId))
+                .ReturnsAsync(false);
+
+            var command = new CreateTaskCommand(
+                Title: "Task with non-member creator",
+                Description: "Description",
+                Status: TaskItemStatus.ToDo,
+                DueDate: DateTime.UtcNow.AddDays(1),
+                CreatedBy: userId,
+                AssignedUserId: null,
+                BoardId: boardId,
+                Tags: null
+            );
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            result.IsError.Should().BeTrue();
+            result.FirstError.Should().Be(Errors.Tasks.UnauthorizedCreator);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
     }
 }

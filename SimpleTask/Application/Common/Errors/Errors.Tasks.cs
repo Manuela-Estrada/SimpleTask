@@ -26,9 +26,9 @@ namespace Application.Common.Errors
                 code: "Task.DuplicateName",
                 description: "A task with the same title already exists in this board.");
 
-            public static Error UnauthorizedAssignment => Error.Unauthorized(
+            public static Error UnauthorizedCreator => Error.Unauthorized(
                 code: "Task.UnauthorizedAssignment",
-                description: "You are not authorized to assign this member to the task.");
+                description: "You are not authorized to create this task");
 
             public static Error UnauthorizedDelete => Error.Unauthorized(
                 code: "Task.UnauthorizedDelete",

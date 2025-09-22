@@ -36,7 +36,6 @@ namespace Application.Tasks.CreateTask
 
         public async Task<ErrorOr<Guid>> Handle(CreateTaskCommand command, CancellationToken cancellationToken)
         {
-            var createdBy = await _userRepository.GetByIdAsync(command.CreatedBy);
             var board = await _boardRepository.GetByIdAsync(command.BoardId);
 
             if (board == null || !board.IsActive)
@@ -44,9 +43,18 @@ namespace Application.Tasks.CreateTask
                 return Errors.Boards.NotFound;
             }
 
-            if (createdBy == null || !createdBy.IsActive)
+            if (command.CreatedBy != null)
             {
-                return Errors.Users.UserNotFound;
+                var createdBy = await _userRepository.GetByIdAsync(command.CreatedBy);
+
+                if (createdBy == null || !createdBy.IsActive)
+                    return Errors.Users.UserNotFound;
+
+                var isMember = await _userOrganizationRepository
+                    .IsUserInOrganizationAsync(command.CreatedBy, board.OrganizationId);
+
+                if (!isMember)
+                    return Errors.Tasks.UnauthorizedCreator;
             }
 
             if (command.AssignedUserId != null)
