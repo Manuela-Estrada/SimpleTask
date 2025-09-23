@@ -1,0 +1,12 @@
+
+<aside class="sidebar" [class.sidebar--collapsed]="collapsed">
+  <button class="sidebar__toggle" (click)="onToggle()">
+    <i class="bi" [ngClass]="collapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+  </button>
+
+  <div class="sidebar__content" *ngIf="!collapsed">
+    <h3>Your Organizations</h3>
+		<div class="org">Personal</div>
+		<div class="org">Work</div>
+  </div>
+</aside>

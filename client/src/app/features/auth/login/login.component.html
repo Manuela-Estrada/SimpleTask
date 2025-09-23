@@ -1,0 +1,36 @@
+<div class="auth-container">
+  <h1 class="auth-title">SimpleTask</h1>
+  <p class="auth-subtitle">Organize your tasks in a simple visual way</p>
+  <h2 class="auth-action">Login in to continue</h2>
+
+  <form (ngSubmit)="onSubmit()" class="auth-form">
+    <label for="email">Email:</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      [(ngModel)]="email"
+      class="input"
+      placeholder="example@gmail.com"
+      required
+    />
+
+    <label for="password">Password:</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      [(ngModel)]="password"
+      class="input"
+      placeholder="*******************"
+      required
+    />
+
+    <button type="submit" class="button button--primary">--continue--</button>
+  </form>
+
+  <p class="auth-footer">
+    Can't login? - <a routerLink="/register">Create an account</a>
+  </p>
+</div>
+

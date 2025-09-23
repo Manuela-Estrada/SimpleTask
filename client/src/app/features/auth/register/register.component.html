@@ -1,0 +1,20 @@
+<div class="register-container">
+  <h1>SimpleTask</h1>
+  <p>Organize your tasks in a simple visual way</p>
+  <h2>Sign up to continue</h2>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <label>Email:</label>
+    <input type="email" formControlName="email" placeholder="example@gmail.com" />
+
+    <label>Password:</label>
+    <input type="password" formControlName="password" placeholder="****************" />
+
+    <label>Username:</label>
+    <input type="text" formControlName="username" placeholder="Example1234" />
+
+    <button class="btn" type="submit">--continue--</button>
+  </form>
+
+  <p class="link">Already have an account? <a href="#">Log In</a></p>
+</div>
