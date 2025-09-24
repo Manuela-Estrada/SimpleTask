@@ -19,8 +19,12 @@ export class AuthService {
       );
   }
 
-  register(email: string, username: string, password: string) {
-    return this.http.post(`${this.baseUrl}/Users/register`, { email, username, password });
+  register(email: string, username: string, password: string): Observable<{ userId: string}> {
+    return this.http.post<{ userId: string }>(`${this.baseUrl}/Users/register`, 
+      { email, 
+        username, 
+        password 
+      });
   }
 
   logout() {

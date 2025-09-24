@@ -13,8 +13,14 @@
     <label>Username:</label>
     <input type="text" formControlName="username" placeholder="Example1234" />
 
-    <button class="btn" type="submit">--continue--</button>
+    <button class="btn" type="submit" [disabled]="loading">{{ loading ? 'Loading...' : '--continue--' }}</button>
   </form>
 
-  <p class="link">Already have an account? <a href="#">Log In</a></p>
+  <hr>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <p class="link">Already have an account? <a routerLink="/login">Log In</a></p>
 </div>
