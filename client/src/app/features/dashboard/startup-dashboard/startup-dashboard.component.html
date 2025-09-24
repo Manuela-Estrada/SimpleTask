@@ -1,0 +1,24 @@
+<div class="dashboard-container">
+  <!-- Sidebar reutilizable -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <main class="dashboard-main">
+    <h1>Get started!</h1>
+    <p>Create an organization, collaborate with people and organize your work</p>
+
+    <div class="actions">
+      <button class="button button--primary" (click)="onCreateCollab()">
+        Create collaborative organization
+      </button>
+
+      <button class="button button--secondary" (click)="onCreatePersonal()">
+        Create personal organization
+      </button>
+    </div>
+
+    <!-- <div class="illustration">
+      <img src="assets/images/astronaut.png" alt="astronaut illustration" />
+    </div> -->
+  </main>
+</div>

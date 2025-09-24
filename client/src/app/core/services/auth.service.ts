@@ -1,34 +1,38 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { tap } from "rxjs";
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { tap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
-
-@Injectable({
-    providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-    readonly baseUrl: string = 'http://localhost:4000'; // URL of the mock server
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  baseUrl = 'https://localhost:7262/api'; // cambiar por env
 
-    readonly http = inject(HttpClient);
-
-    login(email: string, password: string) {
+  login(email: string, password: string): Observable<{ token: string }> {
     return this.http.post<{ token: string }>(`${this.baseUrl}/Auth/login`, { email, password })
-        .pipe(
-            tap(response => {
-            localStorage.setItem('token', response.token);
-            })
-        );
-    }
+      .pipe(
+        tap(res => {
+          localStorage.setItem('token', res.token);
+        })
+      );
+  }
 
-    logout() {
-        localStorage.removeItem('token');
-    }
+  register(email: string, username: string, password: string) {
+    return this.http.post(`${this.baseUrl}/Users/register`, { email, username, password });
+  }
 
-    getToken(): string | null {
-        return localStorage.getItem('token');
-    }
+  logout() {
+    localStorage.removeItem('token');
+    this.router.navigate(['/Auth/login']);
+  }
 
-    isLoggedIn(): boolean {
-        return !!this.getToken();
-    }
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
 }

@@ -1,0 +1,39 @@
+<app-main-layout>
+  <div class="create-org">
+    <h2>Create new organization</h2>
+
+    <form [formGroup]="orgForm" (ngSubmit)="createOrganization()">
+      <!-- Name -->
+      <label>Name:</label>
+      <input class="input" formControlName="name" placeholder="Organization’s name" />
+
+      <!-- Collaborators list -->
+      <div *ngIf="collaborators.length > 0" class="collaborators-list">
+        <div *ngFor="let c of collaborators" class="collaborator">
+          {{ c.email }} - {{ c.role }}
+        </div>
+      </div>
+
+      <!-- Add collaborator -->
+      <div *ngIf="!isPersonal">
+        <label>Collaborator:</label>
+        <input class="input" formControlName="collaboratorEmail" placeholder="Collaborator’s email" />
+
+        <label>Role:</label>
+        <select class="input" formControlName="role">
+          <option value="" disabled>Choose a role</option>
+          <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+        </select>
+
+        <button type="button" class="button button--primary" (click)="addCollaborator()">
+          Add collaborator
+        </button>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="button button--secondary">
+        Create organization
+      </button>
+    </form>
+  </div>
+</app-main-layout>
