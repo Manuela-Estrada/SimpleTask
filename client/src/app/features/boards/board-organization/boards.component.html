@@ -1,0 +1,25 @@
+<div class="boards-container">
+  <h2>Boards</h2>
+
+  <div class="boards-list">
+    <div *ngFor="let board of boards" class="board-card">
+      <h3>{{ board.name }}</h3>
+      <button class="open">Open</button>
+    </div>
+
+    <!-- Draft board -->
+    <div *ngIf="newBoard" class="board-card">
+      <input 
+        type="text"
+        placeholder="Board title"
+        [(ngModel)]="newBoard.title"
+      />
+      <button class="accept" (click)="confirmBoard()">Accept</button>
+      <button (click)="cancelBoard()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Add new -->
+  <button class="add-board-btn" (click)="addBoardDraft()">+ Add board</button>
+</div>
+

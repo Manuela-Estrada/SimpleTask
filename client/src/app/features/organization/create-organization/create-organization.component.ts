@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { OrganizationService } from '../../../core/services/organization.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { Router } from '@angular/router';
 
 interface UserInviteDTO {
   email: string;
@@ -28,6 +29,7 @@ export class CreateOrganizationComponent {
   successMessage = '';
   errorMessage = '';
   loading = false;
+  router = inject(Router);
 
   constructor(private fb: FormBuilder, private orgService: OrganizationService, private authService: AuthService) {
     this.form = this.fb.group({
@@ -87,9 +89,10 @@ export class CreateOrganizationComponent {
         this.successMessage = `Organization created! ID: ${res.organizationId}`;
         this.loading = false;
         console.log('Org created:', res);
+        this.router.navigate([`/org/${res.organizationId}`]);
       },
       error: (err) => {
-        console.error('Error completo:', err);
+        console.error('Error', err);
         this.errorMessage = this.parseBackendError(err);
         this.loading = false;
       }

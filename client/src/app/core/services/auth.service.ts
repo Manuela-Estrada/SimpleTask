@@ -71,6 +71,10 @@ export class AuthService {
   }
 
   getOrganizations(): string[] {
-    return this.decodeToken()?.org ?? [];
+    const payload = this.decodeToken();
+    if (!payload) return [];
+    const org = payload['org'];
+    if (!org) return [];
+    return Array.isArray(org) ? org : [org];
   }
 }
