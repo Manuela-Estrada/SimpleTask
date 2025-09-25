@@ -77,7 +77,7 @@ namespace Tests.Application.Tasks
         }
 
         [Fact]
-        public async Task Handle_ShouldReturnError_WhenNoTasksFound()
+        public async Task Handle_ShouldReturnEmptyList_WhenNoTasksFound()
         {
             var boardId = Guid.NewGuid();
 
@@ -89,14 +89,16 @@ namespace Tests.Application.Tasks
 
             var result = await _handler.Handle(query, CancellationToken.None);
 
-            result.IsError.Should().BeTrue();
+            result.IsError.Should().BeFalse();
+            result.Value.Should().BeEmpty();
         }
 
         [Fact]
         public async Task Handle_ShouldFilterByAssignedUser()
         {
             var boardId = Guid.NewGuid();
-            var userId = Guid.NewGuid();
+            var creatorId = Guid.NewGuid();
+            var assignedUserId = Guid.NewGuid();
 
             var task = new TaskItem
             {
@@ -104,8 +106,8 @@ namespace Tests.Application.Tasks
                 Title = "Assigned Task",
                 Status = TaskItemStatus.ToDo,
                 BoardId = boardId,
-                AssignedToId = userId,
-                CreatedById = userId,
+                AssignedToId = assignedUserId,
+                CreatedById = creatorId,
                 IsActive = true
             };
 
@@ -114,14 +116,18 @@ namespace Tests.Application.Tasks
                 .ReturnsAsync(new List<TaskItem> { task });
 
             _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(userId))
-                .ReturnsAsync(new User { UserId = userId, Username = "AssignedUser" });
+                .Setup(r => r.GetByIdAsync(creatorId))
+                .ReturnsAsync(new User { UserId = creatorId, Username = "Creator" });
+
+            _userRepositoryMock
+                .Setup(r => r.GetByIdAsync(assignedUserId))
+                .ReturnsAsync(new User { UserId = assignedUserId, Username = "AssignedUser" });
 
             _taskTagRepositoryMock
                 .Setup(r => r.GetTagsByTaskIdAsync(task.TaskId))
                 .ReturnsAsync(new List<Tag>());
 
-            var query = new GetFilteredTasksQuery(boardId, TaskItemStatus.ToDo, userId, null);
+            var query = new GetFilteredTasksQuery(boardId, TaskItemStatus.ToDo, assignedUserId, null);
 
             var result = await _handler.Handle(query, CancellationToken.None);
 
@@ -135,7 +141,7 @@ namespace Tests.Application.Tasks
         {
             var boardId = Guid.NewGuid();
             var taskId = Guid.NewGuid();
-            var userId = Guid.NewGuid();
+            var creatorId = Guid.NewGuid();
 
             var task = new TaskItem
             {
@@ -143,7 +149,7 @@ namespace Tests.Application.Tasks
                 Title = "Tagged Task",
                 Status = TaskItemStatus.ToDo,
                 BoardId = boardId,
-                CreatedById = userId,
+                CreatedById = creatorId,
                 IsActive = true
             };
 
@@ -154,8 +160,8 @@ namespace Tests.Application.Tasks
                 .ReturnsAsync(new List<TaskItem> { task });
 
             _userRepositoryMock
-                .Setup(r => r.GetByIdAsync(userId))
-                .ReturnsAsync(new User { UserId = userId, Username = "Creator" });
+                .Setup(r => r.GetByIdAsync(creatorId))
+                .ReturnsAsync(new User { UserId = creatorId, Username = "Creator" });
 
             _taskTagRepositoryMock
                 .Setup(r => r.GetTagsByTaskIdAsync(taskId))

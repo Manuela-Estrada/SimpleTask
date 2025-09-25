@@ -53,5 +53,17 @@ namespace Infrastructure.Repositories
                 .Select(tt => tt.Task!)
                 .ToListAsync();
         }
+
+        public async Task<Dictionary<Guid, List<Tag>>> GetTagsForTasksAsync(IEnumerable<Guid> taskIds)
+        {
+            return await _context.TaskTags
+                .Where(tt => taskIds.Contains(tt.TaskId))
+                .Include(tt => tt.Tag)
+                .GroupBy(tt => tt.TaskId)
+                .ToDictionaryAsync(
+                    g => g.Key,
+                    g => g.Select(tt => tt.Tag).ToList()
+                );
+        }
     }
 }

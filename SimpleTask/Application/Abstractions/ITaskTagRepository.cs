@@ -13,5 +13,6 @@ namespace Application.Abstractions
         Task<bool> RemoveAsync(Guid taskId, Guid tagId);
         Task<IEnumerable<Tag>> GetTagsByTaskIdAsync(Guid taskId);
         Task<IEnumerable<TaskItem>> GetTasksByTagIdAsync(Guid tagId);
+        Task<Dictionary<Guid, List<Tag>>> GetTagsForTasksAsync(IEnumerable<Guid> taskIds);
     }
 }

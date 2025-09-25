@@ -32,7 +32,7 @@ namespace Application.Tasks.GetFiltered
 
             if (!tasks.Any())
             {
-                return Errors.Tasks.TaskNotFound;
+                return new List<TaskDTO>(); 
             }
 
             // Filtrar por usuario asignado (opcional)
