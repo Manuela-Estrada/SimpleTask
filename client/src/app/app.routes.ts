@@ -11,6 +11,6 @@ export const routes: Routes = [
     { path: 'app', component: MainLayoutComponent, canActivate: [AuthGuard]},
     { path: 'login', component: LoginComponent },
     { path: 'startup-dashboard', component: StartupDashboardComponent },
-    { path: 'create-organization', component: CreateOrganizationComponent },
+    { path: 'create-organization', component: CreateOrganizationComponent, canActivate: [AuthGuard] },
     { path: '**', redirectTo: 'register', pathMatch: 'full' }
 ];

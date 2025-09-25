@@ -1,52 +1,98 @@
-import { NgFor, NgIf } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MainLayoutComponent } from "../../../shared/layouts/main-layout/main-layout.component";
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, Validators, FormArray } from '@angular/forms';
+import { OrganizationService } from '../../../core/services/organization.service';
+import { AuthService } from '../../../core/services/auth.service';
 
-interface Collaborator {
+interface UserInviteDTO {
   email: string;
-  role: string;
+  role: 'Owner' | 'Admin' | 'Member';
+}
+
+interface CreateCollabOrganizationCommand {
+  ownerId: string;
+  name: string;
+  invites: UserInviteDTO[];
 }
 
 @Component({
   selector: 'app-create-organization',
   standalone: true,
-  imports: [NgFor, NgIf, MainLayoutComponent, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './create-organization.component.html',
   styleUrls: ['./create-organization.component.scss']
 })
+
 export class CreateOrganizationComponent {
-  orgForm: FormGroup;
-  collaborators: Collaborator[] = [];
+  form;
+  successMessage = '';
+  errorMessage = '';
+  loading = false;
 
-  roles = ['Owner', 'Admin', 'Member'];
-
-  isPersonal = false; // si quieres probar modo personal
-
-  constructor(private fb: FormBuilder) {
-    this.orgForm = this.fb.group({
+  constructor(private fb: FormBuilder, private orgService: OrganizationService, private authService: AuthService) {
+    this.form = this.fb.group({
       name: ['', Validators.required],
-      collaboratorEmail: [''],
-      role: ['']
+      invites: this.fb.array([])
     });
   }
 
-  addCollaborator() {
-    const email = this.orgForm.value.collaboratorEmail;
-    const role = this.orgForm.value.role;
-
-    if (email && role) {
-      this.collaborators.push({ email, role });
-      this.orgForm.patchValue({ collaboratorEmail: '', role: '' });
-    }
+  get invites() {
+    return this.form.get('invites') as FormArray;
   }
 
-  createOrganization() {
-    const orgData = {
-      name: this.orgForm.value.name,
-      collaborators: this.collaborators,
-      type: this.isPersonal ? 'personal' : 'collaborative'
+  addCollaborator() {
+    const collaboratorForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      role: ['', Validators.required]
+    });
+    this.invites.push(collaboratorForm);
+  }
+
+  removeCollaborator(index: number) {
+    this.invites.removeAt(index);
+  }
+
+  private parseBackendError(err: any): string {
+    if (err.error && err.error.errors) {
+      const errors = err.error.errors;
+      return Object.keys(errors)
+        .map(field => `${field}: ${errors[field].join(', ')}`)
+        .join(' | ');
+    }
+    return err.error?.title || 'Unexpected error';
+  }
+
+  onSubmit() {
+    if (this.form.invalid) return;
+
+    const ownerId = this.authService.getUserId();
+
+    if (!ownerId) {
+      this.errorMessage = 'User not authenticated';
+      return;
+    }
+
+    this.loading = true;
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    const payload : CreateCollabOrganizationCommand= {
+      ownerId: ownerId,
+      name: this.form.getRawValue().name!,
+      invites: this.form.value.invites as UserInviteDTO[]
     };
-    console.log('Organization created:', orgData);
+
+    this.orgService.createCollabOrganization(payload).subscribe({
+      next: (res) => {
+        this.successMessage = `Organization created! ID: ${res.organizationId}`;
+        this.loading = false;
+        console.log('Org created:', res);
+      },
+      error: (err) => {
+        console.error('Error completo:', err);
+        this.errorMessage = this.parseBackendError(err);
+        this.loading = false;
+      }
+    });
   }
 }

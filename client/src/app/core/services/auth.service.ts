@@ -4,6 +4,14 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
+export interface JwtPayload {
+  sub: string; // el userId está en "sub" en tu backend
+  email: string;
+  username: string;
+  org?: string[];
+  exp: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -38,5 +46,31 @@ export class AuthService {
 
   isLoggedIn(): boolean {
     return !!this.getToken();
+  }
+
+  private decodeToken(): JwtPayload | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const payloadJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
+      return JSON.parse(payloadJson);
+    } catch (e) {
+      console.error('Error decoding token', e);
+      return null;
+    }
+  }
+
+  getUserId(): string | null {
+    return this.decodeToken()?.sub ?? null;
+  }
+
+  getEmail(): string | null {
+    return this.decodeToken()?.email ?? null;
+  }
+
+  getOrganizations(): string[] {
+    return this.decodeToken()?.org ?? [];
   }
 }
