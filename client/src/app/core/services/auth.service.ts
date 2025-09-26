@@ -18,11 +18,17 @@ export class AuthService {
   private router = inject(Router);
   baseUrl = 'https://localhost:7262/api'; // cambiar por env
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+  }
+
   login(email: string, password: string): Observable<{ token: string }> {
     return this.http.post<{ token: string }>(`${this.baseUrl}/Auth/login`, { email, password })
       .pipe(
         tap(res => {
-          localStorage.setItem('token', res.token);
+          if (this.isBrowser()) {
+            localStorage.setItem('token', res.token);
+          }
         })
       );
   }
@@ -36,11 +42,14 @@ export class AuthService {
   }
 
   logout() {
-    localStorage.removeItem('token');
+    if (!this.isBrowser()) {
+      localStorage.removeItem('token');
+    }
     this.router.navigate(['/Auth/login']);
   }
 
   getToken(): string | null {
+    if (!this.isBrowser()) return null;
     return localStorage.getItem('token');
   }
 

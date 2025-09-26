@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { BoardsService, Board } from '../../../core/services/board.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ export class BoardsComponent implements OnInit {
   loading: boolean = false;
   successMessage = '';
   errorMessage = '';
+  router = inject(Router);
 
   constructor(
     private route: ActivatedRoute,
@@ -76,5 +77,9 @@ export class BoardsComponent implements OnInit {
 
   cancelBoard() {
     this.newBoard = null;
+  }
+
+  enterBoard(boardId: string){
+    this.router.navigate(['/org', this.orgId, 'board', boardId]);
   }
 }

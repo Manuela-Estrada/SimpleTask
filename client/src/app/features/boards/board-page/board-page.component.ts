@@ -1,11 +1,64 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { TaskDto, TasksService } from '../../../core/services/task.service';
+import { firstValueFrom } from 'rxjs';
+
 
 @Component({
   selector: 'app-board-page',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './board-page.component.html',
-  styleUrl: './board-page.component.scss'
+  styleUrls: ['./board-page.component.scss']
 })
-export class BoardPageComponent {
+export class BoardPageComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private tasksService = inject(TasksService);
 
+  orgId!: string;
+  boardId!: string;
+
+  tasks: TaskDto[] = [];
+  loading = false;
+  errorMessage = '';
+
+  statuses = ['ToDo', 'InProgress', 'InReview', 'Done']; // tus enums como string
+
+  ngOnInit(): void {
+    this.orgId = this.route.snapshot.paramMap.get('orgId')!;
+    this.boardId = this.route.snapshot.paramMap.get('boardId')!;
+    this.loadTasks();
+  }
+
+  async loadTasks() {
+    this.loading = true;
+    this.errorMessage = '';
+
+    try {
+      console.log('Loading tasks for boardId:', this.boardId);
+      
+      const results = await Promise.all(
+        this.statuses.map(async status => {
+          console.log(`Fetching tasks for status: ${status}`);
+          const tasksForStatus = await firstValueFrom(this.tasksService.getFiltered(this.boardId, status));
+          console.log(`Found ${tasksForStatus.length} tasks for status ${status}:`, tasksForStatus);
+          return tasksForStatus;
+        })
+      );
+      
+      this.tasks = results.flat();
+      console.log('Total tasks loaded:', this.tasks.length, this.tasks);
+    } catch (err) {
+      console.error('Error loading tasks:', err);
+      this.errorMessage = 'Error loading tasks';
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  // Helper para mostrar por columnas
+  tasksByStatus(status: string): TaskDto[] {
+    return this.tasks.filter(t => t.status === status);
+  }
 }

@@ -4,7 +4,7 @@
   <div class="boards-list">
     <div *ngFor="let board of boards" class="board-card">
       <h3>{{ board.name }}</h3>
-      <button class="open">Open</button>
+      <button class="open" (click)="enterBoard(board.boardId!)">Open</button>
     </div>
 
     <!-- Draft board -->

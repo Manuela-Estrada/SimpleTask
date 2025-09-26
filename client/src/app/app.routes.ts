@@ -6,6 +6,7 @@ import { StartupDashboardComponent } from './features/dashboard/startup-dashboar
 import { CreateOrganizationComponent } from './features/organization/create-organization/create-organization.component';
 import { AuthGuard } from './core/guards/auth.guard';
 import { BoardsComponent } from './features/boards/board-organization/boards.component';
+import { BoardPageComponent } from './features/boards/board-page/board-page.component';
 
 export const routes: Routes = [
     { path: 'register', component: RegisterComponent },
@@ -14,5 +15,6 @@ export const routes: Routes = [
     { path: 'startup-dashboard', component: StartupDashboardComponent },
     { path: 'create-organization', component: CreateOrganizationComponent, canActivate: [AuthGuard] },
     { path: 'org/:orgId', component: BoardsComponent, canActivate: [AuthGuard] },
+    { path: 'org/:orgId/board/:boardId', component: BoardPageComponent, canActivate: [AuthGuard] },
     { path: '**', redirectTo: 'register', pathMatch: 'full' }
 ];

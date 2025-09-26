@@ -1,0 +1,114 @@
+.board-page {
+  padding: 1rem;
+  background: #000;
+  color: #fff;
+  min-height: 100vh;
+
+  .board-header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 20px;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .btn:hover {
+    transform: scale(1.05);
+  }
+
+  .btn-filter {
+    background: #75eaff;
+    color: #000;
+  }
+
+  .btn-add {
+    background: #faff00;
+    color: #000;
+  }
+}
+
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column {
+  background: #d9d9d9;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 75vh;
+
+  .column-header {
+    background: transparent;
+    text-align: center;
+    font-weight: bold;
+    padding: 0.6rem;
+    border-bottom: 1px solid #555;
+    color: #000;
+  }
+}
+
+.task-card {
+  background: #2a2a2a;
+  margin: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  h4 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    color: #00e5ff;
+  }
+
+  p {
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+    color: #ddd;
+  }
+
+  .tags {
+    margin: 0.4rem 0;
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      margin-right: 0.3rem;
+      font-weight: bold;
+      color: #000;
+    }
+  }
+
+  .meta {
+    font-size: 0.7rem;
+    color: #aaa;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}
