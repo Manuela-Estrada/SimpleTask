@@ -7,8 +7,10 @@ using Moq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using Xunit;
+using Infrastructure.Identity.Tokens;
 
 namespace Tests.Application.Users
 {
@@ -17,6 +19,7 @@ namespace Tests.Application.Users
         private readonly Mock<IUserRepository> _userRepositoryMock;
         private readonly Mock<IPasswordHasher> _passwordHasherMock;
         private readonly Mock<IUnitOfWork> _unitOfWorkMock;
+        private readonly Mock<IJwtTokenGenerator> _jwtTokenGeneratorMock;
         private readonly RegisterUserHandler _handler;
 
         public RegisterUserHandlerTest()
@@ -24,7 +27,13 @@ namespace Tests.Application.Users
             _userRepositoryMock = new Mock<IUserRepository>();
             _passwordHasherMock = new Mock<IPasswordHasher>();
             _unitOfWorkMock = new Mock<IUnitOfWork>();
-            _handler = new RegisterUserHandler(_userRepositoryMock.Object, _passwordHasherMock.Object, _unitOfWorkMock.Object);
+            _jwtTokenGeneratorMock = new Mock<IJwtTokenGenerator>();
+            _handler = new RegisterUserHandler(
+                _userRepositoryMock.Object,
+                _passwordHasherMock.Object,
+                _unitOfWorkMock.Object,
+                _jwtTokenGeneratorMock.Object
+            );
         }
 
         [Fact]
@@ -37,20 +46,34 @@ namespace Tests.Application.Users
                 Password: "Password123!"
             );
 
+            _userRepositoryMock
+                .Setup(r => r.GetByEmailAsync(command.Email))
+                .ReturnsAsync((User?)null);
+
             _passwordHasherMock
                 .Setup(h => h.Hash(command.Password))
                 .Returns("hashedPassword");
+
             _unitOfWorkMock
                 .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(1);
+
+            _jwtTokenGeneratorMock
+                .Setup(j => j.GenerateToken(
+                    It.IsAny<Guid>(),
+                    command.Email,
+                    command.Username,
+                    It.IsAny<IEnumerable<Guid>>()))
+                       .Returns(new TokenResult("jwt-token", DateTime.UtcNow.AddHours(1)));
 
             // Act
             var result = await _handler.Handle(command, CancellationToken.None);
 
             // Assert
-            result.Should().NotBeNull("a new Guid must be returned when a user is created");
+            result.IsError.Should().BeFalse();
+            result.Value.Should().Be("jwt-token");
 
-            _passwordHasherMock.Verify(h => h.Hash(command.Password), Times.Once); // verifica que se haya llamado
+            _passwordHasherMock.Verify(h => h.Hash(command.Password), Times.Once);
 
             _userRepositoryMock.Verify(r => r.AddAsync(It.Is<User>(u =>
                 u.Email == command.Email &&
@@ -60,6 +83,12 @@ namespace Tests.Application.Users
             )), Times.Once);
 
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+
+            _jwtTokenGeneratorMock.Verify(j => j.GenerateToken(
+                It.IsAny<Guid>(),
+                command.Email,
+                command.Username,
+                It.IsAny<IEnumerable<Guid>>()), Times.Once);
         }
 
         [Fact]
@@ -94,6 +123,11 @@ namespace Tests.Application.Users
 
             _userRepositoryMock.Verify(r => r.AddAsync(It.IsAny<User>()), Times.Never);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+            _jwtTokenGeneratorMock.Verify(j => j.GenerateToken(
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<IEnumerable<Guid>>()), Times.Never);
         }
     }
 }

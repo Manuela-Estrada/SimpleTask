@@ -33,12 +33,18 @@ export class AuthService {
       );
   }
 
-  register(email: string, username: string, password: string): Observable<{ userId: string}> {
-    return this.http.post<{ userId: string }>(`${this.baseUrl}/Users/register`, 
-      { email, 
-        username, 
-        password 
-      });
+  register(email: string, username: string, password: string): Observable<{ token: string }> {
+    return this.http.post<{ token: string }>(`${this.baseUrl}/Users/register`,
+      { email,
+        username,
+        password
+      }).pipe(
+        tap(res => {
+          if (this.isBrowser()) {
+            localStorage.setItem('token', res.token);
+          }
+        })
+      );
   }
 
   logout() {

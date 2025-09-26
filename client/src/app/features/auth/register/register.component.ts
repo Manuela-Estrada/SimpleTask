@@ -51,8 +51,7 @@ export class RegisterComponent {
         next: (res) => {
           this.successMessage = 'User registered successfully';
           this.loading = false;
-          console.log('New user ID:', res.userId);
-          this.router.navigate(['/login']); 
+          this.router.navigate(['/startup-dashboard']); 
         },
         error: (err) => {
           this.loading = false;

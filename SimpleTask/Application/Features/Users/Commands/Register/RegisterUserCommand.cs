@@ -15,5 +15,5 @@ namespace Application.Users.Register
         string Email,
         string Username,
         string Password
-    ) : IRequest<ErrorOr<Guid>>;
+    ) : IRequest<ErrorOr<string>>;
 }

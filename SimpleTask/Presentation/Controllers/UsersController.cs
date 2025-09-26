@@ -25,7 +25,7 @@ namespace Presentation.Controllers
             var result = await _mediator.Send(command, cancellationToken);
 
             return result.Match(
-                userId => Ok(new { UserId = userId }),
+                token => Ok(new { Token = token }),
                 errors => Problem(errors)
             );
         }
