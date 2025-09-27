@@ -59,10 +59,6 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
-  isLoggedIn(): boolean {
-    return !!this.getToken();
-  }
-
   private decodeToken(): JwtPayload | null {
     const token = this.getToken();
     if (!token) return null;
@@ -75,6 +71,22 @@ export class AuthService {
       console.error('Error decoding token', e);
       return null;
     }
+  }
+
+  private isTokenExpired(): boolean {
+    const payload = this.decodeToken();
+    if (!payload?.exp) return true; // si no hay exp, lo tratamos como inválido
+    const now = Math.floor(Date.now() / 1000);
+    return payload.exp < now;
+  }
+
+  isLoggedIn(): boolean {
+    if (!this.getToken()) return false;
+    if (this.isTokenExpired()) {
+      this.logout();
+      return false;
+    }
+    return true;
   }
 
   getUserId(): string | null {
