@@ -1,12 +1,33 @@
-
-<aside class="sidebar" [class.sidebar--collapsed]="collapsed">
-  <button class="sidebar__toggle" (click)="onToggle()">
-    <i class="bi" [ngClass]="collapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+<div class="sidebar" [class.collapsed]="collapsed">
+  <!-- Botón para colapsar/expandir toda la sidebar -->
+  <button class="collapse-btn" (click)="toggleCollapse()">
+    {{ collapsed ? '>' : '<' }}
   </button>
 
-  <div class="sidebar__content" *ngIf="!collapsed">
-    <h3>Your Organizations</h3>
-		<div class="org">Personal</div>
-		<div class="org">Work</div>
-  </div>
-</aside>
+  <!-- Contenido solo visible cuando la sidebar NO está colapsada -->
+  <ng-container *ngIf="!collapsed">
+    <h3>
+      Your Organizations
+      <button class="add-btn" (click)="goToAddOrganization()">+</button>
+    </h3>
+    <ul>
+      <li *ngFor="let org of organizations">
+        <!-- Encabezado de organización -->
+        <div class="org-header" (click)="toggleOrg(org)">
+          <span>{{ org.name }}</span>
+          <button class="toggle-btn">
+            {{ org.expanded ? '▼' : '▶' }}
+          </button>
+        </div>
+
+        <!-- Lista de boards (solo si org.expanded === true) -->
+        <ul *ngIf="org.expanded">
+          <li *ngFor="let board of boardsByOrg[org.organizationId]"
+              (click)="goToBoard(org.organizationId, board.boardId!)">
+            🗂️ {{ board.name }}
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </ng-container>
+</div>

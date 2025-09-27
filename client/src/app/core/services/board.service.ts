@@ -14,11 +14,10 @@ export class BoardsService {
   private baseUrl = 'https://localhost:7262/api/Boards'; // 👈 tu endpoint
 
   getBoardsByOrganization(orgId: string): Observable<Board[]> {
-  return this.http.get<Board[]>(`${this.baseUrl}/byOrganization`, {
-    params: { organizationId: orgId }
-  });
-}
-
+    return this.http.get<Board[]>(`${this.baseUrl}/byOrganization`, {
+      params: { organizationId: orgId }
+    });
+  }
 
   createBoard(board: Board): Observable<Board> {
     return this.http.post<Board>(`${this.baseUrl}`, board);

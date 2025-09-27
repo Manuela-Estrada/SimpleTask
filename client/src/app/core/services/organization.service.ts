@@ -13,6 +13,17 @@ export interface CreateOrganizationRequest {
   invites: Invite[];
 }
 
+export interface Organization {
+  organizationId: string;
+  name: string;
+}
+
+export interface Board {
+  boardId: string;
+  name: string;
+  organizationId: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -23,5 +34,9 @@ export class OrganizationService {
 
   createCollabOrganization(request: CreateOrganizationRequest): Observable<{ organizationId: string }> {
     return this.http.post<{ organizationId: string }>(`${this.baseUrl}/collab`, request);
+  }
+
+  getOrganizationsByUser(userId: string): Observable<Organization[]> {
+    return this.http.get<Organization[]>(`${this.baseUrl}/byUser`, { params: { userId : userId } });
   }
 }
