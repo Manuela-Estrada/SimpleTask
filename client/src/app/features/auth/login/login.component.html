@@ -26,11 +26,15 @@
       required
     />
 
-    <button type="submit" class="button button--primary">--continue--</button>
+    <button type="submit" class="button button--primary" [disabled]="loading">{{ loading ? 'Loading...' : '--continue--' }}</button>
   </form>
 
   <p class="auth-footer">
     Can't login? - <a routerLink="/register">Create an account</a>
   </p>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
 </div>
 
