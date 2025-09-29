@@ -2,8 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { CreateTaskRequest, TagDTO, TasksService, TaskDto, TAG_COLORS } from '../../../core/services/task.service';
+import { CreateTaskRequest, UpdateTaskRequest, DeleteTaskRequest, TagDTO, TasksService, TaskDto, TAG_COLORS } from '../../../core/services/task.service';
 import { UserDto, UsersService } from '../../../core/services/user.service';
 
 @Component({
@@ -71,7 +72,7 @@ export class TaskDetailComponent implements OnInit {
   async loadTask() {
     this.loading = true;
     try {
-      this.task = await this.tasksService.getById(this.taskId).toPromise() || null;
+      this.task = await firstValueFrom(this.tasksService.getById(this.taskId));
       
       if (this.task) {
         this.populateEditForm();
@@ -88,9 +89,10 @@ export class TaskDetailComponent implements OnInit {
 
   async loadMembers() {
     try {
-      this.members = await this.userService.getUsersByOrganization(this.orgId).toPromise() || [];
+      this.members = await firstValueFrom(this.userService.getUsersByOrganization(this.orgId));
     } catch (error) {
       console.error('Error loading members:', error);
+      this.members = [];
     }
   }
 
@@ -125,12 +127,14 @@ export class TaskDetailComponent implements OnInit {
       return;
     }
 
-    const updatePayload = {
+    const updatePayload: UpdateTaskRequest = {
+      taskId: this.taskId, // Include task ID in the body
       title: this.title,
       description: this.description,
       status: this.status,
-      dueDate: this.dueDate ? new Date(this.dueDate) : undefined,
+      dueDate: this.dueDate ? new Date(this.dueDate) : null,
       assignedUserId: this.assignedUserId,
+      boardId: this.boardId,
       tags: this.tags
     };
 
@@ -138,7 +142,7 @@ export class TaskDetailComponent implements OnInit {
     this.errorMessage = '';
 
     try {
-      await this.tasksService.update(this.taskId, updatePayload).toPromise();
+      await firstValueFrom(this.tasksService.update(this.taskId, updatePayload));
       
       // Update local task object
       if (this.task) {
@@ -168,9 +172,16 @@ export class TaskDetailComponent implements OnInit {
     this.errorMessage = '';
 
     try {
-      await this.tasksService.delete(this.taskId).toPromise();
+      // Ambos usen el mismo id
+      const taskIdToDelete = this.taskId;
+
+      const deleteRequest: DeleteTaskRequest = {
+        taskId: taskIdToDelete, 
+        requestingUserId: this.authService.getUserId()!
+      };
       
-      // Navigate back to board
+      await firstValueFrom(this.tasksService.delete(taskIdToDelete, deleteRequest)); // Same variable
+      
       this.router.navigate(['/org', this.orgId, 'board', this.boardId]);
     } catch (error) {
       console.error('Error deleting task:', error);

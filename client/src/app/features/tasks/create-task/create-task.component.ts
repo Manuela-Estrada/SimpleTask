@@ -25,7 +25,7 @@ export class CreateTaskComponent implements OnInit {
 
   title = '';
   description = '';
-  status = 'ToDo';
+  status = 'To Do';
   dueDate: string = '';
   assignedUserId: string | null = null;
 

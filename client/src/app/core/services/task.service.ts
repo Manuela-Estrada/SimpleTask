@@ -9,13 +9,13 @@ export interface TagDTO {
 
 // Available colors for tags (matching your backend enum)
 export const TAG_COLORS = [
-  { name: 'Red', value: 'Red', hex: '#ef4444' },
-  { name: 'Blue', value: 'Blue', hex: '#3b82f6' },
-  { name: 'Green', value: 'Green', hex: '#10b981' },
-  { name: 'Yellow', value: 'Yellow', hex: '#f59e0b' },
-  { name: 'Purple', value: 'Purple', hex: '#8b5cf6' },
-  { name: 'Orange', value: 'Orange', hex: '#f97316' },
-  { name: 'Pink', value: 'Pink', hex: '#ec4899' },
+  { name: 'Red', value: 'Red', hex: '#ff0000ff' },
+  { name: 'Blue', value: 'Blue', hex: '#00e5ff' },
+  { name: 'Green', value: 'Green', hex: '#0fffafff' },
+  { name: 'Yellow', value: 'Yellow', hex: '#faff00' },
+  { name: 'Purple', value: 'Purple', hex: '#d45dffff' },
+  { name: 'Orange', value: 'Orange', hex: '#ff8832ff' },
+  { name: 'Pink', value: 'Pink', hex: '#ff46bbff' },
   { name: 'Gray', value: 'Gray', hex: '#6b7280' }
 ] as const;
 
@@ -28,6 +28,22 @@ export interface CreateTaskRequest {
   assignedUserId?: string | null; // GUID as string, optional
   boardId: string; // GUID as string
   tags?: TagDTO[]; // Optional list of tags
+}
+
+export interface UpdateTaskRequest {
+  taskId: string; // Task ID must be included in the body
+  title: string;
+  description: string;
+  status: string;
+  dueDate?: Date | null;
+  assignedUserId?: string | null;
+  boardId: string; 
+  tags?: TagDTO[];
+}
+
+export interface DeleteTaskRequest {
+  taskId: string; // Task ID to delete
+  requestingUserId: string; // User ID making the request
 }
 
 export interface TaskDto {
@@ -68,11 +84,11 @@ export class TasksService {
     return this.http.post<{ taskId: string }>(`${this.base}`, request);
   }
 
-  update(id: string, payload: any): Observable<any> { 
-    return this.http.put(`${this.base}/${id}`, payload); 
+  update(id: string, request: UpdateTaskRequest): Observable<any> { 
+    return this.http.put(`${this.base}/${id}`, request); 
   }
-  
-  delete(id: string): Observable<any> { 
-    return this.http.delete(`${this.base}/${id}`); 
+
+  delete(id: string, request: DeleteTaskRequest): Observable<any> { 
+    return this.http.delete(`${this.base}/${id}`, { body: request }); 
   }
 }

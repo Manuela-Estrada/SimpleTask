@@ -49,11 +49,13 @@ namespace Presentation.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid taskId, CancellationToken cancellationToken)
+        public async Task<IActionResult> Delete(Guid taskId, [FromBody] DeleteTaskCommand command, CancellationToken cancellationToken)
         {
-            var userId = Guid.Parse(User.FindFirst("sub")!.Value);
+            if (taskId != command.TaskId)
+            {
+                return BadRequest("Task ID in route does not match Task ID in body.");
+            }
 
-            var command = new DeleteTaskCommand(userId, taskId);
             var result = await _mediator.Send(command, cancellationToken);
 
             return result.Match(
