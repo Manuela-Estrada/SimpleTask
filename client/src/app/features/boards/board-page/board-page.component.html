@@ -24,7 +24,7 @@
           <span
             class="tag"
             *ngFor="let tag of task.tags"
-            [style.backgroundColor]="tag.color.toLowerCase()"
+            [style.backgroundColor]="getTagColor(tag.color)"
           >
             {{ tag.name }}
           </span>

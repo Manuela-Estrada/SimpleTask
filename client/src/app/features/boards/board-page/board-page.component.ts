@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { TaskDto, TasksService } from '../../../core/services/task.service';
+import { TaskDto, TasksService, TAG_COLORS } from '../../../core/services/task.service';
 import { firstValueFrom } from 'rxjs';
 
 
@@ -69,5 +69,11 @@ export class BoardPageComponent implements OnInit {
   // Helper para mostrar por columnas
   tasksByStatus(status: string): TaskDto[] {
     return this.tasks.filter(t => t.status === status);
+  }
+
+  // Helper para obtener el color hexadecimal de una tag
+  getTagColor(colorName: string): string {
+    const color = TAG_COLORS.find(c => c.value === colorName);
+    return color ? color.hex : '#6b7280'; // Color por defecto (gray) si no se encuentra
   }
 }

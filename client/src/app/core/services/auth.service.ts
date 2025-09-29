@@ -51,7 +51,7 @@ export class AuthService {
     if (!this.isBrowser()) {
       localStorage.removeItem('token');
     }
-    this.router.navigate(['/Auth/login']);
+    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {

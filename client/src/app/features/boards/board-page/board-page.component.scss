@@ -51,10 +51,10 @@
 
 .column {
   background: #d9d9d9;
-  border-radius: 12px 12px 0 0;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  min-height: 75vh;
+  min-height: 100vh;
 
   .column-header {
     background: transparent;
@@ -67,11 +67,11 @@
 }
 
 .task-card {
-  background: #2a2a2a;
+  background: #d9d9d9;
   margin: 0.6rem;
   padding: 0.8rem;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.349);
   transition: all 0.2s ease;
 
   &.clickable {
@@ -79,8 +79,8 @@
     
     &:hover {
       transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
-      border: 1px solid rgba(0, 229, 255, 0.5);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 0, 0, 0.5);
     }
 
     &:active {
@@ -91,13 +91,13 @@
   h4 {
     margin: 0 0 0.4rem;
     font-size: 1rem;
-    color: #00e5ff;
+    color: #000;
   }
 
   p {
     font-size: 0.85rem;
     margin: 0 0 0.5rem;
-    color: #ddd;
+    color: #00000062;
   }
 
   .task-description {
@@ -126,13 +126,13 @@
 
   .meta {
     font-size: 0.7rem;
-    color: #aaa;
+    color: #00000062;
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
 
     .due-date {
-      color: #f59e0b;
+      color: #ff0000;
       font-weight: 500;
     }
   }

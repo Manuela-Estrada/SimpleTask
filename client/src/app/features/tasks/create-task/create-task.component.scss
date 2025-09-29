@@ -209,7 +209,7 @@ label {
 .add-tag-btn {
   width: 32px;
   height: 32px;
-  background: #60a5fa;
+  background: #66e0ff;
   border: none;
   border-radius: 6px;
   color: #ffffff;
@@ -221,7 +221,7 @@ label {
   transition: background-color 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: #3b82f6;
+    background: #66e0ff;
   }
 
   &:disabled {
