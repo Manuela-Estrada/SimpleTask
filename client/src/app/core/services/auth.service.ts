@@ -75,7 +75,7 @@ export class AuthService {
 
   private isTokenExpired(): boolean {
     const payload = this.decodeToken();
-    if (!payload?.exp) return true; // si no hay exp, lo tratamos como inválido
+    if (!payload?.exp) return true; 
     const now = Math.floor(Date.now() / 1000);
     return payload.exp < now;
   }
