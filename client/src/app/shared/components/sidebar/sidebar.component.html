@@ -13,9 +13,9 @@
     <ul>
       <li *ngFor="let org of organizations">
         <!-- Encabezado de organización -->
-        <div class="org-header" (click)="toggleOrg(org)">
-          <span>{{ org.name }}</span>
-          <button class="toggle-btn">
+        <div class="org-header">
+          <span class="org-name" (click)="goToOrganization(org.organizationId)">{{ org.name }}</span>
+          <button class="toggle-btn" (click)="toggleOrg(org); $event.stopPropagation()">
             {{ org.expanded ? '▼' : '▶' }}
           </button>
         </div>

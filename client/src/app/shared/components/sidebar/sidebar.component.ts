@@ -58,4 +58,8 @@ export class SidebarComponent implements OnInit {
   goToAddOrganization() {
     this.router.navigate(['/create-organization']);
   }
+
+  goToOrganization(organizationId: string) {
+    this.router.navigate(['/org', organizationId]);
+  }
 }
