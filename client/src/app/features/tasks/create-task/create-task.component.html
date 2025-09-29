@@ -1,0 +1,145 @@
+<div class="create-task-container">
+  <div class="task-form">
+    <h1>New Task</h1>
+
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input 
+        type="text" 
+        id="title"
+        [(ngModel)]="title" 
+        placeholder="Enter task title"
+        class="form-input">
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea 
+        id="description"
+        [(ngModel)]="description" 
+        placeholder="Enter task description"
+        class="form-textarea"
+        rows="3">
+      </textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="status">Status:</label>
+        <select id="status" [(ngModel)]="status" class="form-select">
+          <option value="Todo">Todo</option>
+          <option value="InProgress">In Progress</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="dueDate">Due Date:</label>
+        <input 
+          type="date" 
+          id="dueDate"
+          [(ngModel)]="dueDate" 
+          class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label for="assignedUser">Assign member</label>
+        <select id="assignedUser" [(ngModel)]="assignedUserId" class="form-select">
+          <option value="">Choose a member</option>
+          <option *ngFor="let member of members" [value]="member.userId">
+            {{member.username || member.email}}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tags Section -->
+    <div class="form-group">
+      <label>Tags:</label>
+      
+      <!-- Existing Tags -->
+      <div class="tags-container" *ngIf="tags.length > 0">
+        <div *ngFor="let tag of tags; let i = index" class="tag-chip">
+          <div 
+            class="tag-color-square" 
+            [style.background-color]="getColorHex(tag.color)">
+          </div>
+          <span class="tag-name">{{ tag.name }}</span>
+          <button 
+            type="button" 
+            class="tag-remove-btn"
+            (click)="removeTag(i)">
+            ×
+          </button>
+        </div>
+      </div>
+
+      <!-- Add New Tag -->
+      <div class="add-tag-section">
+        <div class="tag-input-container">
+          <input 
+            type="text" 
+            [(ngModel)]="newTagName" 
+            placeholder="Add a tag"
+            class="tag-input"
+            (keyup.enter)="addTag()">
+          
+          <!-- Color Picker Button -->
+          <div class="color-picker-container">
+            <button 
+              type="button"
+              class="color-picker-btn"
+              (click)="toggleColorPicker()"
+              [style.background-color]="getColorHex(newTagColor)">
+            </button>
+            
+            <!-- Color Picker Dropdown -->
+            <div class="color-picker-dropdown" *ngIf="showColorPicker">
+              <div class="color-grid">
+                <button
+                  type="button"
+                  *ngFor="let color of availableColors"
+                  class="color-option"
+                  [class.selected]="newTagColor === color.value"
+                  [style.background-color]="color.hex"
+                  [title]="color.name"
+                  (click)="selectColor(color.value)">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            type="button" 
+            class="add-tag-btn"
+            (click)="addTag()"
+            [disabled]="!newTagName.trim()">
+            +
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button 
+        type="button" 
+        class="btn-cancel"
+        (click)="cancel()">
+        Cancel
+      </button>
+      <button 
+        type="button" 
+        class="btn-create"
+        (click)="createTask()"
+        [disabled]="loading || !title.trim()">
+        {{ loading ? 'Creating...' : 'Add task' }}
+      </button>
+    </div>
+  </div>
+</div>
