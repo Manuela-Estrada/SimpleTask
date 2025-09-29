@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TaskDto, TasksService } from '../../../core/services/task.service';
 import { firstValueFrom } from 'rxjs';
@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 })
 export class BoardPageComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private tasksService = inject(TasksService);
 
   orgId!: string;
@@ -29,6 +30,14 @@ export class BoardPageComponent implements OnInit {
     this.orgId = this.route.snapshot.paramMap.get('orgId')!;
     this.boardId = this.route.snapshot.paramMap.get('boardId')!;
     this.loadTasks();
+  }
+
+  createTask() {
+    this.router.navigate(['/org', this.orgId, 'board', this.boardId, 'create-task']);
+  }
+
+  viewTask(taskId: string) {
+    this.router.navigate(['/org', this.orgId, 'board', this.boardId, 'task', taskId]);
   }
 
   async loadTasks() {

@@ -1,0 +1,228 @@
+<div class="task-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading task...</p>
+  </div>
+
+  <!-- Task Not Found -->
+  <div *ngIf="!loading && !task" class="error-state">
+    <h2>Task Not Found</h2>
+    <p>The task you're looking for doesn't exist or you don't have permission to view it.</p>
+    <button class="btn-secondary" (click)="goBack()">Go Back to Board</button>
+  </div>
+
+  <!-- Task Detail -->
+  <div *ngIf="!loading && task" class="task-detail">
+    <!-- Header -->
+    <div class="task-header">
+      <button class="btn-back" (click)="goBack()">
+        ← Back to Board
+      </button>
+      
+      <div class="task-actions">
+        <button 
+          *ngIf="!isEditing" 
+          class="btn-edit" 
+          (click)="toggleEdit()">
+          Edit Task
+        </button>
+        <button 
+          *ngIf="!isEditing" 
+          class="btn-delete" 
+          (click)="deleteTask()"
+          [disabled]="deleting">
+          {{ deleting ? 'Deleting...' : 'Delete Task' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- View Mode -->
+    <div *ngIf="!isEditing" class="view-mode">
+      <div class="task-main">
+        <h1 class="task-title">{{ task.title }}</h1>
+        
+        <div class="task-meta">
+          <div class="status-badge" [class]="'status-' + task.status.toLowerCase()">
+            {{ getStatusLabel(task.status) }}
+          </div>
+          
+          <div *ngIf="task.dueDate" class="due-date">
+            <strong>Due:</strong> {{ task.dueDate | date:'fullDate' }}
+          </div>
+          
+          <div *ngIf="task.assignedToId" class="assigned-to">
+            <strong>Assigned to:</strong> {{ getMemberName(task.assignedToId) }}
+          </div>
+          
+          <div class="created-by">
+            <strong>Created by:</strong> {{ task.createdByName }}
+          </div>
+        </div>
+
+        <div *ngIf="task.description" class="task-description">
+          <h3>Description</h3>
+          <p>{{ task.description }}</p>
+        </div>
+
+        <div *ngIf="task.tags.length > 0" class="task-tags">
+          <h3>Tags</h3>
+          <div class="tags-list">
+            <div *ngFor="let tag of task.tags" class="tag-display">
+              <div 
+                class="tag-color-square" 
+                [style.background-color]="getColorHex(tag.color)">
+              </div>
+              <span class="tag-name">{{ tag.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Mode -->
+    <div *ngIf="isEditing" class="edit-mode">
+      <h1>Edit Task</h1>
+
+      <div class="form-group">
+        <label for="edit-title">Title *</label>
+        <input 
+          type="text" 
+          id="edit-title"
+          [(ngModel)]="title" 
+          placeholder="Enter task title"
+          class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label for="edit-description">Description</label>
+        <textarea 
+          id="edit-description"
+          [(ngModel)]="description" 
+          placeholder="Enter task description"
+          class="form-textarea"
+          rows="4">
+        </textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-status">Status</label>
+          <select id="edit-status" [(ngModel)]="status" class="form-select">
+            <option *ngFor="let statusOption of availableStatuses" [value]="statusOption.value">
+              {{ statusOption.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-dueDate">Due Date</label>
+          <input 
+            type="date" 
+            id="edit-dueDate"
+            [(ngModel)]="dueDate" 
+            class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label for="edit-assignedUser">Assign to</label>
+          <select id="edit-assignedUser" [(ngModel)]="assignedUserId" class="form-select">
+            <option value="">Unassigned</option>
+            <option *ngFor="let member of members" [value]="member.userId">
+              {{ member.username || member.email }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tags Editing -->
+      <div class="form-group">
+        <label>Tags</label>
+        
+        <!-- Existing Tags -->
+        <div class="tags-container" *ngIf="tags.length > 0">
+          <div *ngFor="let tag of tags; let i = index" class="tag-chip">
+            <div 
+              class="tag-color-square" 
+              [style.background-color]="getColorHex(tag.color)">
+            </div>
+            <span class="tag-name">{{ tag.name }}</span>
+            <button 
+              type="button" 
+              class="tag-remove-btn"
+              (click)="removeTag(i)">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <!-- Add New Tag -->
+        <div class="add-tag-section">
+          <div class="tag-input-container">
+            <input 
+              type="text" 
+              [(ngModel)]="newTagName" 
+              placeholder="Add a tag"
+              class="tag-input"
+              (keyup.enter)="addTag()">
+            
+            <!-- Color Picker Button -->
+            <div class="color-picker-container">
+              <button 
+                type="button"
+                class="color-picker-btn"
+                (click)="toggleColorPicker()"
+                [style.background-color]="getColorHex(newTagColor)">
+              </button>
+              
+              <!-- Color Picker Dropdown -->
+              <div class="color-picker-dropdown" *ngIf="showColorPicker">
+                <div class="color-grid">
+                  <button
+                    type="button"
+                    *ngFor="let color of availableColors"
+                    class="color-option"
+                    [class.selected]="newTagColor === color.value"
+                    [style.background-color]="color.hex"
+                    [title]="color.name"
+                    (click)="selectColor(color.value)">
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button 
+              type="button" 
+              class="add-tag-btn"
+              (click)="addTag()"
+              [disabled]="!newTagName.trim()">
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Edit Actions -->
+      <div class="edit-actions">
+        <button 
+          type="button" 
+          class="btn-cancel"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+        <button 
+          type="button" 
+          class="btn-save"
+          (click)="saveTask()"
+          [disabled]="saving || !title.trim()">
+          {{ saving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

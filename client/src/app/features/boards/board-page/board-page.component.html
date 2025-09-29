@@ -3,7 +3,7 @@
   <div class="board-header">
     <button class="btn btn-filter">Filter by tag</button>
     <button class="btn btn-filter">Filter by Due Date</button>
-    <button class="btn btn-add">+ Add task</button>
+    <button class="btn btn-add" (click)="createTask()">+ Add task</button>
   </div>
 
   <!-- Kanban board -->
@@ -13,13 +13,14 @@
 
       <!-- Lista de tareas -->
       <div
-        class="task-card"
+        class="task-card clickable"
         *ngFor="let task of tasksByStatus(status)"
+        (click)="viewTask(task.taskId)"
       >
         <h4>{{ task.title }}</h4>
-        <p *ngIf="task.description">{{ task.description }}</p>
+        <p *ngIf="task.description" class="task-description">{{ task.description }}</p>
 
-        <div class="tags">
+        <div class="tags" *ngIf="task.tags.length > 0">
           <span
             class="tag"
             *ngFor="let tag of task.tags"
@@ -33,6 +34,9 @@
           <small>Created by: {{ task.createdByName }}</small>
           <small *ngIf="task.assignedToName">
             → Assigned: {{ task.assignedToName }}
+          </small>
+          <small *ngIf="task.dueDate" class="due-date">
+            Due: {{ task.dueDate | date:'short' }}
           </small>
         </div>
       </div>
