@@ -1,7 +1,45 @@
 <div class="board-page">
   <!-- Header con filtros -->
   <div class="board-header">
-    <button class="btn btn-filter">Filter by tag</button>
+    <!-- Tag Filter -->
+    <div class="filter-dropdown">
+      <button class="btn btn-filter" (click)="toggleTagFilter()">
+        {{ getTagFilterText() }}
+        <span class="dropdown-arrow">{{ showTagFilter ? '▲' : '▼' }}</span>
+      </button>
+      
+      <div class="dropdown-menu tag-filter-menu" *ngIf="showTagFilter">
+        <div class="dropdown-header">Filter by Tag Name</div>
+        
+        <div class="tag-input-container">
+          <input 
+            type="text"
+            [(ngModel)]="tagFilter"
+            placeholder="Enter tag name..."
+            class="tag-filter-input"
+            (keyup)="onTagFilterKeyup($event)"
+            #tagInput>
+          
+          <div class="tag-filter-actions">
+            <button 
+              class="btn-apply" 
+              (click)="applyTagFilter()"
+              [disabled]="!tagFilter.trim()">
+              Apply
+            </button>
+            <button 
+              class="btn-clear" 
+              (click)="clearTagFilter()">
+              Clear
+            </button>
+          </div>
+        </div>
+        
+        <div class="filter-hint">
+          <small>Press Enter to search or click Apply</small>
+        </div>
+      </div>
+    </div>
     
     <!-- User Filter Dropdown -->
     <div class="filter-dropdown">

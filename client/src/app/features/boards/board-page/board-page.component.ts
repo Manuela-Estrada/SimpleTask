@@ -31,6 +31,10 @@ export class BoardPageComponent implements OnInit {
   // Filter properties
   selectedUserId: string | null = null;
   showUserFilter = false;
+  
+  // Tag filter properties
+  tagFilter: string = '';
+  showTagFilter = false;
 
   statuses = ['ToDo', 'InProgress', 'InReview', 'Done']; // tus enums como string
 
@@ -59,9 +63,14 @@ export class BoardPageComponent implements OnInit {
       const results = await Promise.all(
         this.statuses.map(async status => {
           console.log(`Fetching tasks for status: ${status}`);
-          // Pass selectedUserId as assignedUserId parameter for filtering
+          // Pass selectedUserId and tagFilter as parameters for filtering
           const tasksForStatus = await firstValueFrom(
-            this.tasksService.getFiltered(this.boardId, status, this.selectedUserId || undefined)
+            this.tasksService.getFiltered(
+              this.boardId, 
+              status, 
+              this.selectedUserId || undefined,
+              this.tagFilter.trim() || undefined
+            )
           );
           console.log(`Found ${tasksForStatus.length} tasks for status ${status}:`, tasksForStatus);
           return tasksForStatus;
@@ -121,5 +130,36 @@ export class BoardPageComponent implements OnInit {
     if (!userId) return 'All Members';
     const member = this.members.find(m => m.userId === userId);
     return member ? (member.username || member.email) : 'Unknown User';
+  }
+
+  // Tag filter methods
+  toggleTagFilter() {
+    this.showTagFilter = !this.showTagFilter;
+    if (!this.showTagFilter) {
+      // If hiding the filter, clear any existing filter
+      this.clearTagFilter();
+    }
+  }
+
+  applyTagFilter() {
+    this.loadTasks(); // Reload tasks with tag filter
+  }
+
+  clearTagFilter() {
+    this.tagFilter = '';
+    this.showTagFilter = false;
+    this.loadTasks(); // Reload all tasks
+  }
+
+  // Handle Enter key in tag filter input
+  onTagFilterKeyup(event: KeyboardEvent) {
+    if (event.key === 'Enter') {
+      this.applyTagFilter();
+    }
+  }
+
+  // Get current tag filter display text
+  getTagFilterText(): string {
+    return this.tagFilter.trim() ? `Tag: "${this.tagFilter}"` : 'Filter by tag';
   }
 }
