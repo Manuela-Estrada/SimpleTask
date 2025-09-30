@@ -35,6 +35,80 @@
   }
 }
 
+// Filter Dropdown Styles
+.filter-dropdown {
+  position: relative;
+  display: inline-block;
+
+  .dropdown-arrow {
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    transition: transform 0.2s ease;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    background: #2a2a2a;
+    border: 1px solid #555;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    min-width: 200px;
+    margin-top: 0.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+
+    .dropdown-header {
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      color: #00e5ff;
+      border-bottom: 1px solid #555;
+      font-size: 0.9rem;
+    }
+
+    .dropdown-item {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: #404040;
+      }
+
+      &.selected {
+        background: #00e5ff;
+        color: #000;
+
+        .member-option {
+          color: #000;
+          font-weight: 500;
+        }
+      }
+
+      .member-option {
+        color: #fff;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  // Responsive dropdown positioning
+  @media (max-width: 768px) {
+    .dropdown-menu {
+      right: 0;
+      left: auto;
+      min-width: 180px;
+    }
+  }
+}
+
 .kanban {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
