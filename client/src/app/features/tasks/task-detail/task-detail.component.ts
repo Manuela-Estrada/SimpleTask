@@ -172,16 +172,13 @@ export class TaskDetailComponent implements OnInit {
     this.errorMessage = '';
 
     try {
-      // Ambos usen el mismo id
-      const taskIdToDelete = this.taskId;
-
       const deleteRequest: DeleteTaskRequest = {
-        taskId: taskIdToDelete, 
+        taskId: this.taskId, // Use the correct task ID
         requestingUserId: this.authService.getUserId()!
       };
-      
-      await firstValueFrom(this.tasksService.delete(taskIdToDelete, deleteRequest)); // Same variable
-      
+
+      await firstValueFrom(this.tasksService.delete(this.taskId, deleteRequest)); // Same variable
+
       this.router.navigate(['/org', this.orgId, 'board', this.boardId]);
     } catch (error) {
       console.error('Error deleting task:', error);

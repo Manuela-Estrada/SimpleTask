@@ -49,9 +49,9 @@ namespace Presentation.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid taskId, [FromBody] DeleteTaskCommand command, CancellationToken cancellationToken)
+        public async Task<IActionResult> Delete(Guid id, [FromBody] DeleteTaskCommand command, CancellationToken cancellationToken)
         {
-            if (taskId != command.TaskId)
+            if (id != command.TaskId)
             {
                 return BadRequest("Task ID in route does not match Task ID in body.");
             }
