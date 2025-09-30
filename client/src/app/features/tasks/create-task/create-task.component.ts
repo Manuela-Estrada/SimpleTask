@@ -25,9 +25,17 @@ export class CreateTaskComponent implements OnInit {
 
   title = '';
   description = '';
-  status = 'To Do';
+  status = 'ToDo'; // Default to ToDo (matches backend enum)
   dueDate: string = '';
   assignedUserId: string | null = null;
+
+  // Available status options
+  availableStatuses = [
+    { value: 'ToDo', label: 'To Do' },
+    { value: 'InProgress', label: 'In Progress' },
+    { value: 'InReview', label: 'In Review' },
+    { value: 'Done', label: 'Done' }
+  ];
 
   tags: TagDTO[] = [];
   newTagName = '';
@@ -92,7 +100,7 @@ export class CreateTaskComponent implements OnInit {
       dueDate: this.dueDate ? new Date(this.dueDate) : null,
       createdBy: this.authService.getUserId(),
       boardId: this.boardId,
-      assignedToId: this.assignedUserId,
+      assignedUserId: this.assignedUserId, // Fixed: was assignedToId, now assignedUserId
       tags: this.tags
     } as CreateTaskRequest;
 

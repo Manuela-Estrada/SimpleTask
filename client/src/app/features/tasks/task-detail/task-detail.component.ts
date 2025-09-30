@@ -224,6 +224,7 @@ export class TaskDetailComponent implements OnInit {
     return statusObj ? statusObj.label : status;
   }
 
+  // dropdown helper
   getMemberName(userId: string): string {
     const member = this.members.find(m => m.userId === userId);
     return member ? (member.username || member.email) : 'Unknown User';

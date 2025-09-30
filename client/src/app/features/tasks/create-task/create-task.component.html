@@ -27,9 +27,9 @@
       <div class="form-group">
         <label for="status">Status:</label>
         <select id="status" [(ngModel)]="status" class="form-select">
-          <option value="Todo">Todo</option>
-          <option value="InProgress">In Progress</option>
-          <option value="Done">Done</option>
+          <option *ngFor="let statusOption of availableStatuses" [value]="statusOption.value">
+            {{ statusOption.label }}
+          </option>
         </select>
       </div>
 
