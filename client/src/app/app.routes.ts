@@ -20,5 +20,5 @@ export const routes: Routes = [
     { path: 'org/:orgId/board/:boardId', component: BoardPageComponent, canActivate: [AuthGuard] },
     { path: 'org/:orgId/board/:boardId/create-task', component: CreateTaskComponent, canActivate: [AuthGuard] },
     { path: 'org/:orgId/board/:boardId/task/:taskId', component: TaskDetailComponent, canActivate: [AuthGuard] },
-    { path: '**', redirectTo: 'register', pathMatch: 'full' }
+    { path: '**', redirectTo: 'login', pathMatch: 'full' }
 ];
