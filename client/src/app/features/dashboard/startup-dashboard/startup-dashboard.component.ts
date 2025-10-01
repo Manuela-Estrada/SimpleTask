@@ -13,4 +13,19 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 })
 export class StartupDashboardComponent {
 
+  onImageError(event: any) {
+    console.error('Image failed to load:', event);
+    console.log('Attempted path:', event.target.src);
+    // Try alternative paths
+    if (event.target.src.includes('./assets/')) {
+      event.target.src = 'assets/images/astronaut.png';
+    } else if (event.target.src.includes('assets/')) {
+      event.target.src = '/assets/images/astronaut.png';
+    }
+  }
+
+  onImageLoad(event: any) {
+    console.log('Image loaded successfully:', event.target.src);
+  }
+
 }

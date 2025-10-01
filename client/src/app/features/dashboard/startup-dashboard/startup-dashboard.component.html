@@ -1,21 +1,107 @@
 <app-header></app-header>
 <div class="dashboard-container">
-  <!-- Sidebar reutilizable -->
+  <!-- Sidebar -->
   <app-sidebar></app-sidebar>
 
   <!-- Main content -->
   <main class="dashboard-main">
-    <h1>Get started!</h1>
-    <p>Create an organization, collaborate with people and organize your work</p>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1 class="hero-title">
+            Welcome to <span class="brand">SimpleTask</span>
+          </h1>
+          <p class="hero-subtitle">
+            Organize your work, collaborate with your team, and reach for the stars with our intuitive task management platform.
+          </p>
+          <div class="hero-actions">
+            <button class="cta-button primary" [routerLink]="['/create-organization']">
+              🚀 Create Your First Organization
+            </button>
+            <button class="cta-button secondary">
+              📖 Learn More
+            </button>
+          </div>
+        </div>
+        <div class="hero-image">
+          <div class="astronaut-container">
+            <img 
+              src="assets/images/astronaut.png" 
+              alt="Astronaut ready for adventure" 
+              class="astronaut"
+              (error)="onImageError($event)"
+              (load)="onImageLoad($event)" />
+            <div class="floating-elements">
+              <div class="star star-1">⭐</div>
+              <div class="star star-2">✨</div>
+              <div class="star star-3">💫</div>
+              <div class="planet">🪐</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <div class="actions">
-      <button class="button button--primary" [routerLink]="['/create-organization']">
-        Create your first organization!
-      </button>
-    </div>
+    <!-- Features Section -->
+    <section class="features-section">
+      <h2 class="section-title">Why Choose SimpleTask?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Focused Organization</h3>
+          <p>Create dedicated spaces for different teams and projects. Keep everything organized and accessible.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤝</div>
+          <h3>Team Collaboration</h3>
+          <p>Invite team members, assign tasks, and work together seamlessly. Collaboration made simple.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Visual Kanban Boards</h3>
+          <p>Track progress with intuitive Kanban boards. Move tasks from "To Do" to "Done" with ease.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Lightning Fast</h3>
+          <p>Built for speed and efficiency. Spend less time managing and more time creating.</p>
+        </div>
+      </div>
+    </section>
 
-    <!-- <div class="illustration">
-      <img src="assets/images/astronaut.png" alt="astronaut illustration" />
-    </div> -->
+    <!-- Getting Started Section -->
+    <section class="getting-started-section">
+      <div class="getting-started-content">
+        <h2 class="section-title">Ready to Launch?</h2>
+        <p class="section-subtitle">Get started in just 3 simple steps</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Create Organization</h4>
+              <p>Set up your workspace and invite your team members</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Create Boards</h4>
+              <p>Organize your projects with custom Kanban boards</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Start Managing</h4>
+              <p>Add tasks, collaborate, and watch your productivity soar</p>
+            </div>
+          </div>
+        </div>
+        <button class="cta-button primary large" [routerLink]="['/create-organization']">
+          🚀 Launch Your First Organization
+        </button>
+      </div>
+    </section>
   </main>
 </div>
