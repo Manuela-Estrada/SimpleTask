@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BoardsService, Board } from '../../../core/services/board.service';
+import { OrganizationService, Organization } from '../../../core/services/organization.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
@@ -13,16 +14,24 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 })
 export class BoardsComponent implements OnInit {
   orgId!: string;
+  organization: Organization | null = null;
   boards: Board[] = [];
   newBoard: { title: string } | null = null;
   loading: boolean = false;
   successMessage = '';
   errorMessage = '';
   router = inject(Router);
+  
+  // Member invitation properties
+  showAddMemberModal = false;
+  newMemberEmail = '';
+  newMemberRole: 'Owner' | 'Admin' | 'Member' = 'Member';
+  addingMember = false;
 
   constructor(
     private route: ActivatedRoute,
-    private boardsService: BoardsService
+    private boardsService: BoardsService,
+    private organizationService: OrganizationService
   ) {}
 
   private parseBackendError(err: any): string {
@@ -37,7 +46,15 @@ export class BoardsComponent implements OnInit {
 
   ngOnInit() {
     this.orgId = this.route.snapshot.paramMap.get('orgId')!;
+    this.loadOrganization();
     this.loadBoards();
+  }
+
+  loadOrganization() {
+    this.organizationService.getOrganizationById(this.orgId).subscribe({
+      next: (org) => this.organization = org,
+      error: (err) => console.error('Error loading organization:', err)
+    });
   }
 
   loadBoards() {
@@ -63,10 +80,16 @@ export class BoardsComponent implements OnInit {
 
     this.boardsService.createBoard(payload).subscribe({
       next: (board) => {
-        this.boards.push(board);
+        // Refresh the entire boards list to ensure proper display
+        this.loadBoards();
         this.newBoard = null;
-        this.successMessage = `Board created! ID: ${board.boardId}`;
+        this.successMessage = `Board "${board.name}" created successfully!`;
         this.loading = false;
+        
+        // Clear success message after 3 seconds
+        setTimeout(() => {
+          this.successMessage = '';
+        }, 3000);
       },
       error: (err) => {
         console.error('Error completo:', err);
@@ -82,5 +105,54 @@ export class BoardsComponent implements OnInit {
 
   enterBoard(boardId: string){
     this.router.navigate(['/org', this.orgId, 'board', boardId]);
+  }
+
+  addMember() {
+    this.showAddMemberModal = true;
+    this.newMemberEmail = '';
+    this.newMemberRole = 'Member';
+  }
+
+  confirmAddMember() {
+    if (!this.newMemberEmail.trim()) {
+      this.errorMessage = 'Please enter a valid email address';
+      return;
+    }
+
+    this.addingMember = true;
+    this.errorMessage = '';
+
+    // For now, we'll simulate adding a member since we need a userId
+    // In a real app, you'd typically search for the user by email first
+    const addMemberRequest = {
+      organizationId: this.orgId,
+      email: this.newMemberEmail, // This should be actual userId in production
+      role: this.newMemberRole
+    };
+
+    this.organizationService.addUserToOrganization(this.orgId, addMemberRequest).subscribe({
+      next: () => {
+        this.successMessage = `Member ${this.newMemberEmail} added successfully with role ${this.newMemberRole}!`;
+        this.showAddMemberModal = false;
+        this.addingMember = false;
+        
+        // Clear success message after 3 seconds
+        setTimeout(() => {
+          this.successMessage = '';
+        }, 3000);
+      },
+      error: (err) => {
+        console.error('Error adding member:', err);
+        this.errorMessage = this.parseBackendError(err);
+        this.addingMember = false;
+      }
+    });
+  }
+
+  cancelAddMember() {
+    this.showAddMemberModal = false;
+    this.newMemberEmail = '';
+    this.newMemberRole = 'Member';
+    this.errorMessage = '';
   }
 }

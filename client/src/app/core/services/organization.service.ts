@@ -24,6 +24,12 @@ export interface Board {
   organizationId: string;
 }
 
+export interface AddUserToOrganizationRequest {
+  organizationId: string;
+  email: string;
+  role: 'Owner' | 'Admin' | 'Member';
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -42,5 +48,9 @@ export class OrganizationService {
 
   getOrganizationById(organizationId: string): Observable<Organization> {
     return this.http.get<Organization>(`${this.baseUrl}/${organizationId}`);
+  }
+
+  addUserToOrganization(organizationId: string, request: AddUserToOrganizationRequest): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${organizationId}/addUser`, request);
   }
 }
