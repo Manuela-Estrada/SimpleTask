@@ -1,0 +1,99 @@
+<app-header></app-header>
+<div class="home-container">
+  <app-sidebar></app-sidebar>
+  
+  <main class="home-main">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading your dashboard...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !loading" class="error-container">
+      <div class="error-icon">⚠️</div>
+      <p>{{ errorMessage }}</p>
+      <button class="retry-btn" (click)="ngOnInit()">Retry</button>
+    </div>
+
+    <!-- Main Content -->
+    <div *ngIf="!loading && !errorMessage">
+    <!-- Greeting Section -->
+    <section class="greeting-section">
+      <div class="greeting-content">
+        <div class="greeting-text">
+          <h1 class="greeting-title">{{ getGreeting() }} </h1>
+          <p class="greeting-subtitle">Ready to continue where you left off?</p>
+        </div>
+        <div class="astronaut-minimal">
+          <img src="assets/images/astronaut.png" alt="Astronaut" class="astronaut-small" />
+          <div class="floating-minimal">
+            <div class="mini-star star-1">⭐</div>
+            <div class="mini-star star-2">✨</div>
+            <div class="mini-planet">🪐</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">{{ quickStats.activeBoards }}</div>
+          <div class="stat-label">Active Boards</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">{{ quickStats.pendingTasks }}</div>
+          <div class="stat-label">Pending Tasks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">{{ quickStats.completedTasks }}</div>
+          <div class="stat-label">Completed Tasks</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Organizations -->
+    <section class="organizations-section">
+      <div class="section-header">
+        <h2>Your Organizations</h2>
+        <button class="new-org-btn" (click)="createNewOrganization()">+ New</button>
+      </div>
+      
+      <div class="organizations-grid">
+        <div 
+          *ngFor="let org of recentOrganizations" 
+          class="org-card"
+          (click)="navigateToOrganization(org.organizationId)">
+          <div class="org-info">
+            <h3 class="org-name">{{ org.name }}</h3>
+            <div class="org-meta">
+              <span class="boards-count">{{ org.boardsCount }} boards</span>
+            </div>
+          </div>
+          <div class="org-arrow">→</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="actions-section">
+      <div class="quick-actions">
+        <button class="action-btn primary" (click)="createNewOrganization()">
+          <span class="action-icon">🚀</span>
+          <span class="action-text">New Organization</span>
+        </button>
+        <button class="action-btn secondary">
+          <span class="action-icon">📊</span>
+          <span class="action-text">View Analytics</span>
+        </button>
+        <button class="action-btn secondary">
+          <span class="action-icon">⚙️</span>
+          <span class="action-text">Settings</span>
+        </button>
+      </div>
+    </section>
+    </div>
+  </main>
+</div>

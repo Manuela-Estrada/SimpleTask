@@ -18,6 +18,12 @@ export interface Organization {
   name: string;
 }
 
+export interface OrganizationDetails {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
 export interface Board {
   boardId: string;
   name: string;
@@ -44,6 +50,10 @@ export class OrganizationService {
 
   getOrganizationsByUser(userId: string): Observable<Organization[]> {
     return this.http.get<Organization[]>(`${this.baseUrl}/byUser`, { params: { userId : userId } });
+  }
+
+  getOrganizationsByUserStats(userId: string): Observable<OrganizationDetails[]> {
+    return this.http.get<OrganizationDetails[]>(`${this.baseUrl}/byUser`, { params: { userId : userId } });
   }
 
   getOrganizationById(organizationId: string): Observable<Organization> {

@@ -70,7 +70,7 @@ export class HeaderComponent implements OnInit {
           const board = await firstValueFrom(this.boardService.getBoardById(boardId));
           
           this.breadcrumbs = [
-            { label: 'Home', route: '/startup-dashboard', clickable: true },
+            { label: 'Home', route: '/home', clickable: true },
             { 
               label: org?.name || 'Organization', 
               route: `/org/${orgId}`, 
@@ -90,7 +90,7 @@ export class HeaderComponent implements OnInit {
           const org = await firstValueFrom(this.organizationService.getOrganizationById(orgId));
           
           this.breadcrumbs = [
-            { label: 'Home', route: '/startup-dashboard', clickable: true },
+            { label: 'Home', route: '/home', clickable: true },
             { label: org?.name || 'Organization', clickable: false }
           ];
 

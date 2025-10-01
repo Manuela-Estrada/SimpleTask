@@ -36,7 +36,7 @@ export class LoginComponent {
       next: () => {
         console.log('Login success');
         this.loading = false;
-        this.router.navigate(['/startup-dashboard']); // 👈 redirige a tu dashboard
+        this.router.navigate(['/home']); // 👈 redirige a tu dashboard
       },
       error: (err) => {
         console.error('Login failed', err);
