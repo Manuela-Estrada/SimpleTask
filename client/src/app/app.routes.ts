@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { RegisterComponent } from './features/auth/register/register.component';
-import { MainLayoutComponent } from './shared/layouts/main-layout/main-layout.component';
 import { LoginComponent } from './features/auth/login/login.component';
 import { StartupDashboardComponent } from './features/dashboard/startup-dashboard/startup-dashboard.component';
 import { CreateOrganizationComponent } from './features/organization/create-organization/create-organization.component';
@@ -12,7 +11,6 @@ import { TaskDetailComponent } from './features/tasks/task-detail/task-detail.co
 
 export const routes: Routes = [
     { path: 'register', component: RegisterComponent },
-    { path: 'app', component: MainLayoutComponent, canActivate: [AuthGuard]},
     { path: 'login', component: LoginComponent },
     { path: 'startup-dashboard', component: StartupDashboardComponent },
     { path: 'create-organization', component: CreateOrganizationComponent, canActivate: [AuthGuard] },
