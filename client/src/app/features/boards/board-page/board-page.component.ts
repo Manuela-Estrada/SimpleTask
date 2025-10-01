@@ -4,13 +4,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TaskDto, TasksService, TAG_COLORS } from '../../../core/services/task.service';
 import { UserDto, UsersService } from '../../../core/services/user.service';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { firstValueFrom } from 'rxjs';
 
 
 @Component({
   selector: 'app-board-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent],
   templateUrl: './board-page.component.html',
   styleUrls: ['./board-page.component.scss']
 })

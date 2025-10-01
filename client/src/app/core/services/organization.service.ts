@@ -39,4 +39,8 @@ export class OrganizationService {
   getOrganizationsByUser(userId: string): Observable<Organization[]> {
     return this.http.get<Organization[]>(`${this.baseUrl}/byUser`, { params: { userId : userId } });
   }
+
+  getOrganizationById(organizationId: string): Observable<Organization> {
+    return this.http.get<Organization>(`${this.baseUrl}/${organizationId}`);
+  }
 }

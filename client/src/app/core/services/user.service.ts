@@ -11,6 +11,10 @@ export class UsersService {
 
   constructor(private http: HttpClient) {}
 
+  getUserById(userId: string): Observable<UserDto> {
+    return this.http.get<UserDto>(`${this.baseUrl}/${userId}`);
+  }
+
 	// para el dropdown de asignar usuarios a tareas
   getUsersByOrganization(orgId: string): Observable<UserDto[]> {
     return this.http.get<UserDto[]>(`${this.baseUrl}/${orgId}/users`);

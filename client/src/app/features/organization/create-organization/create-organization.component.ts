@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, Validators, FormArray } from '@angula
 import { OrganizationService } from '../../../core/services/organization.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Router } from '@angular/router';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
 
 interface UserInviteDTO {
   email: string;
@@ -19,7 +20,7 @@ interface CreateCollabOrganizationCommand {
 @Component({
   selector: 'app-create-organization',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, HeaderComponent],
   templateUrl: './create-organization.component.html',
   styleUrls: ['./create-organization.component.scss']
 })

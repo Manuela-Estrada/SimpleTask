@@ -1,16 +1,46 @@
 <header class="header">
   <div class="header__left">
-    <span class="logo">SimpleTask</span>
+    <span class="logo" (click)="navigateTo('/startup-dashboard')">SimpleTask</span>
   </div>
 
   <div class="header__nav">
-    <span>Organization1</span>
-    <span>> General</span>
+    <nav class="breadcrumbs">
+      <span 
+        *ngFor="let breadcrumb of breadcrumbs; let last = last"
+        class="breadcrumb-item"
+        [class.clickable]="breadcrumb.clickable"
+        [class.last]="last"
+        (click)="onBreadcrumbClick(breadcrumb, $event)">
+        {{ breadcrumb.label }}
+        <span *ngIf="!last" class="breadcrumb-separator">></span>
+      </span>
+    </nav>
   </div>
 
   <div class="header__right">
-    <button class="button button--primary">+ Add Task</button>
-    <button class="button button--secondary">+ Add Board</button>
-    <i class="bi bi-person-circle"></i>
+    <div class="user-menu" (click)="toggleUserMenu()">
+      <i class="bi bi-person-circle user-icon"></i>
+      <i class="bi bi-chevron-down dropdown-arrow" [class.rotated]="showUserMenu"></i>
+      
+      <div class="user-dropdown" *ngIf="showUserMenu">
+        <div class="user-info">
+          <div class="user-email">{{ currentUser?.email || 'User' }}</div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" (click)="goToProfile()">
+          <i class="bi bi-person"></i>
+          Profile
+        </div>
+        <div class="dropdown-item" (click)="goToSettings()">
+          <i class="bi bi-gear"></i>
+          Settings
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item logout" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </div>
+      </div>
+    </div>
   </div>
 </header>

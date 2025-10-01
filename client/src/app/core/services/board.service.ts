@@ -22,4 +22,8 @@ export class BoardsService {
   createBoard(board: Board): Observable<Board> {
     return this.http.post<Board>(`${this.baseUrl}`, board);
   }
+
+  getBoardById(boardId: string): Observable<Board> {
+    return this.http.get<Board>(`${this.baseUrl}/${boardId}`);
+  }
 }

@@ -3,10 +3,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BoardsService, Board } from '../../../core/services/board.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
 
 @Component({
   selector: 'app-boards',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent],
   templateUrl: './boards.component.html',
   styleUrls: ['./boards.component.scss']
 })
