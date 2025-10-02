@@ -1,37 +1,42 @@
 <app-header></app-header>
-<div class="create-org-container">
-  <h2>Create new organization</h2>
+<div class="page-container">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="create-org-container">
+    <h2>Create new organization</h2>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
-    <label>Name:</label>
-    <input type="text" formControlName="name" placeholder="Organization’s name" />
+      <label>Name:</label>
+      <input type="text" formControlName="name" placeholder="Organization’s name" />
 
-    <div formArrayName="invites">
-      <div *ngFor="let col of invites.controls; let i = index" [formGroupName]="i" class="collaborator-card">
-        <input type="email" formControlName="email" placeholder="Collaborator’s email" />
-        <select formControlName="role">
-          <option value="" disabled>Choose a role</option>
-          <option value="Admin">Admin</option>
-          <option value="Member">Member</option>
-        </select>
-        <button type="button" (click)="removeCollaborator(i)">Remove</button>
+      <div formArrayName="invites">
+        <div *ngFor="let col of invites.controls; let i = index" [formGroupName]="i" class="collaborator-card">
+          <input type="email" formControlName="email" placeholder="Collaborator’s email" />
+          <select formControlName="role">
+            <option value="" disabled>Choose a role</option>
+            <option value="Admin">Admin</option>
+            <option value="Member">Member</option>
+          </select>
+          <button type="button" (click)="removeCollaborator(i)">Remove</button>
+        </div>
       </div>
+
+
+      <div class="actions">
+        <button type="button" (click)="addCollaborator()">+ Add collaborator</button>
+        <button type="submit" [disabled]="form.invalid">Create organization</button>
+        <button type="button" (click)="cancel()">Cancel</button>
+      </div>
+    </form>
+
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
     </div>
-
-
-    <div class="actions">
-      <button type="button" (click)="addCollaborator()">+ Add collaborator</button>
-      <button type="submit" [disabled]="form.invalid">Create organization</button>
-      <button type="button" (click)="cancel()">Cancel</button>
+    
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
     </div>
-  </form>
-
-  <div *ngIf="successMessage" class="alert alert-success">
-    {{ successMessage }}
-  </div>
-  
-  <div *ngIf="errorMessage" class="alert alert-error">
-    {{ errorMessage }}
-  </div>
+      </div>
+  </main>
 </div>
