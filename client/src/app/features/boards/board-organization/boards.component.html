@@ -1,88 +1,93 @@
 <app-header></app-header>
-<div class="boards-container">
-  <div class="header-section">
-    <h2>{{ organization?.name || 'Organization' }} Boards</h2>
-    <div class="header-actions">
-      <button class="add-member-btn" (click)="addMember()">+ Add Member</button>
-      <button class="add-board-btn" (click)="addBoardDraft()">+ Add Board</button>
-    </div>
-  </div>
-
-  <!-- Success/Error Messages -->
-  <div *ngIf="successMessage" class="message success">{{ successMessage }}</div>
-  <div *ngIf="errorMessage" class="message error">{{ errorMessage }}</div>
-
-  <div class="boards-list">
-    <div *ngFor="let board of boards" class="board-card">
-      <h3>{{ board.name }}</h3>
-      <button class="open" (click)="enterBoard(board.boardId!)">Open</button>
-    </div>
-
-    <!-- Draft board -->
-    <div *ngIf="newBoard" class="board-card draft">
-      <input 
-        type="text"
-        placeholder="Board title"
-        [(ngModel)]="newBoard.title"
-        class="board-input"
-      />
-      <div class="actions">
-        <button class="accept" (click)="confirmBoard()" [disabled]="loading">
-          {{ loading ? 'Creating...' : 'Accept' }}
-        </button>
-        <button class="cancel" (click)="cancelBoard()">Cancel</button>
+<div class="page-container">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="boards-container">
+      <div class="header-section">
+        <h2>{{ organization?.name || 'Organization' }} Boards</h2>
+        <div class="header-actions">
+          <button class="add-member-btn" (click)="addMember()">+ Add Member</button>
+          <button class="add-board-btn" (click)="addBoardDraft()">+ Add Board</button>
+        </div>
       </div>
-    </div>
-  </div>
-</div>
 
-<!-- Add Member Modal -->
-<div *ngIf="showAddMemberModal" class="modal-overlay" (click)="cancelAddMember()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h3>Add Member to {{ organization?.name || 'Organization' }}</h3>
-      <button class="close-btn" (click)="cancelAddMember()">×</button>
-    </div>
-    
-    <div class="modal-body">
-      <div class="form-group">
-        <label for="memberEmail">Email Address:</label>
-        <input 
-          id="memberEmail"
-          type="email"
-          [(ngModel)]="newMemberEmail"
-          placeholder="Enter member's email"
-          class="form-input"
-          [disabled]="addingMember"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label for="memberRole">Role:</label>
-        <select 
-          id="memberRole"
-          [(ngModel)]="newMemberRole"
-          class="form-select"
-          [disabled]="addingMember"
-        >
-          <option value="Member">Member</option>
-          <option value="Admin">Admin</option>
-        </select>
-      </div>
-      
+      <!-- Success/Error Messages -->
+      <div *ngIf="successMessage" class="message success">{{ successMessage }}</div>
       <div *ngIf="errorMessage" class="message error">{{ errorMessage }}</div>
+
+      <div class="boards-list">
+        <div *ngFor="let board of boards" class="board-card">
+          <h3>{{ board.name }}</h3>
+          <button class="open" (click)="enterBoard(board.boardId!)">Open</button>
+        </div>
+
+        <!-- Draft board -->
+        <div *ngIf="newBoard" class="board-card draft">
+          <input 
+            type="text"
+            placeholder="Board title"
+            [(ngModel)]="newBoard.title"
+            class="board-input"
+          />
+          <div class="actions">
+            <button class="accept" (click)="confirmBoard()" [disabled]="loading">
+              {{ loading ? 'Creating...' : 'Accept' }}
+            </button>
+            <button class="cancel" (click)="cancelBoard()">Cancel</button>
+          </div>
+        </div>
+      </div>
     </div>
-    
-    <div class="modal-footer">
-      <button 
-        class="btn-primary" 
-        (click)="confirmAddMember()"
-        [disabled]="addingMember || !newMemberEmail.trim()"
-      >
-        {{ addingMember ? 'Adding...' : 'Add Member' }}
-      </button>
-      <button class="btn-secondary" (click)="cancelAddMember()">Cancel</button>
+
+    <!-- Add Member Modal -->
+    <div *ngIf="showAddMemberModal" class="modal-overlay" (click)="cancelAddMember()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Add Member to {{ organization?.name || 'Organization' }}</h3>
+          <button class="close-btn" (click)="cancelAddMember()">×</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="memberEmail">Email Address:</label>
+            <input 
+              id="memberEmail"
+              type="email"
+              [(ngModel)]="newMemberEmail"
+              placeholder="Enter member's email"
+              class="form-input"
+              [disabled]="addingMember"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="memberRole">Role:</label>
+            <select 
+              id="memberRole"
+              [(ngModel)]="newMemberRole"
+              class="form-select"
+              [disabled]="addingMember"
+            >
+              <option value="Member">Member</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          
+          <div *ngIf="errorMessage" class="message error">{{ errorMessage }}</div>
+        </div>
+        
+        <div class="modal-footer">
+          <button 
+            class="btn-primary" 
+            (click)="confirmAddMember()"
+            [disabled]="addingMember || !newMemberEmail.trim()"
+          >
+            {{ addingMember ? 'Adding...' : 'Add Member' }}
+          </button>
+          <button class="btn-secondary" (click)="cancelAddMember()">Cancel</button>
+        </div>
+      </div>
     </div>
-  </div>
+  </main>
 </div>
 

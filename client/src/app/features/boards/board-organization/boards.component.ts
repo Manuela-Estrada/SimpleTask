@@ -5,10 +5,11 @@ import { OrganizationService, Organization } from '../../../core/services/organi
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { SidebarComponent } from '../../../shared/components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-boards',
-  imports: [CommonModule, FormsModule, HeaderComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, SidebarComponent],
   templateUrl: './boards.component.html',
   styleUrls: ['./boards.component.scss']
 })
@@ -83,7 +84,7 @@ export class BoardsComponent implements OnInit {
         // Refresh the entire boards list to ensure proper display
         this.loadBoards();
         this.newBoard = null;
-        this.successMessage = `Board "${board.name}" created successfully!`;
+        this.successMessage = `Board created successfully!`;
         this.loading = false;
         
         // Clear success message after 3 seconds
