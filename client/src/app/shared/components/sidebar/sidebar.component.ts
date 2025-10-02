@@ -13,7 +13,7 @@ import { Organization, OrganizationService } from '../../../core/services/organi
   styleUrls: ['./sidebar.component.scss']
 })
 export class SidebarComponent implements OnInit {
-  collapsed = false;
+  collapsed = true;
   organizations: (Organization & { expanded?: boolean })[] = [];
   boardsByOrg: { [orgId: string]: Board[] } = {};
   expandedOrg: string | null = null;
@@ -22,6 +22,27 @@ export class SidebarComponent implements OnInit {
   private boardsService = inject(BoardsService);
   private authService = inject(AuthService);
   private router = inject(Router);
+
+  constructor() {
+    // Listen for ESC key to close sidebar on mobile
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !this.collapsed && this.isMobile()) {
+        this.collapsed = true;
+      }
+    });
+
+    // Handle window resize to auto-collapse on mobile
+    window.addEventListener('resize', () => {
+      if (!this.isMobile() && this.collapsed) {
+        // Auto-expand on desktop if it was collapsed for mobile
+        this.collapsed = false;
+      }
+    });
+  }
+
+  private isMobile(): boolean {
+    return window.innerWidth <= 768;
+  }
 
   ngOnInit() {
     const userId = this.authService.getUserId();

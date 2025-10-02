@@ -1,22 +1,33 @@
+<!-- Mobile overlay backdrop -->
+<div class="sidebar-overlay" 
+     [class.active]="!collapsed" 
+     (click)="collapsed = true"
+     *ngIf="!collapsed"></div>
+
 <div class="sidebar" [class.collapsed]="collapsed">
   <!-- Botón para colapsar/expandir toda la sidebar -->
   <button class="collapse-btn" (click)="toggleCollapse()">
-    {{ collapsed ? '>' : '<' }}
+    <i class="bi" [class.bi-chevron-right]="collapsed" [class.bi-chevron-left]="!collapsed"></i>
   </button>
 
   <!-- Contenido solo visible cuando la sidebar NO está colapsada -->
   <ng-container *ngIf="!collapsed">
     <h3>
       Your Organizations
-      <button class="add-btn" (click)="goToAddOrganization()">+</button>
+      <button class="add-btn" (click)="goToAddOrganization()">
+        <i class="bi bi-plus-circle"></i>
+      </button>
     </h3>
     <ul>
       <li *ngFor="let org of organizations">
         <!-- Encabezado de organización -->
         <div class="org-header">
-          <span class="org-name" (click)="goToOrganization(org.organizationId)">{{ org.name }}</span>
+          <span class="org-name" (click)="goToOrganization(org.organizationId)">
+            <i class="bi bi-archive"></i>
+            {{ org.name }}
+          </span>
           <button class="toggle-btn" (click)="toggleOrg(org); $event.stopPropagation()">
-            {{ org.expanded ? '▼' : '▶' }}
+            <i class="bi" [class.bi-chevron-down]="org.expanded" [class.bi-chevron-right]="!org.expanded"></i>
           </button>
         </div>
 
@@ -24,7 +35,8 @@
         <ul *ngIf="org.expanded">
           <li *ngFor="let board of boardsByOrg[org.organizationId]"
               (click)="goToBoard(org.organizationId, board.boardId!)">
-            🗂️ {{ board.name }}
+            <i class="bi bi-kanban"></i>
+            {{ board.name }}
           </li>
         </ul>
       </li>
