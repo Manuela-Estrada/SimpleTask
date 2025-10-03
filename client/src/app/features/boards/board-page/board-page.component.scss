@@ -3,11 +3,25 @@
   background: #000;
   color: #fff;
   min-height: calc(100vh - 60px); // Account for header height
+  
+  @media (max-width: 768px) {
+    padding: 0.5rem;
+  }
 
   .board-header {
     display: flex;
     gap: 1rem;
     margin-bottom: 1rem;
+    
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+    
+    @media (max-width: 480px) {
+      gap: 0.5rem;
+    }
   }
 
   .btn {
@@ -18,6 +32,18 @@
     font-weight: bold;
     cursor: pointer;
     transition: transform 0.2s;
+    
+    @media (max-width: 768px) {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      border-radius: 16px;
+    }
+    
+    @media (max-width: 480px) {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      border-radius: 12px;
+    }
   }
 
   .btn:hover {
@@ -66,6 +92,12 @@
       color: #00e5ff;
       border-bottom: 1px solid #555;
       font-size: 0.9rem;
+      
+      @media (max-width: 768px) {
+        padding: 1rem;
+        font-size: 1rem;
+        text-align: center;
+      }
     }
 
     .dropdown-item {
@@ -73,6 +105,11 @@
       cursor: pointer;
       transition: background-color 0.2s ease;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      
+      @media (max-width: 768px) {
+        padding: 1rem;
+        font-size: 1rem; // Larger touch targets
+      }
 
       &:last-child {
         border-bottom: none;
@@ -185,13 +222,48 @@
   // Responsive dropdown positioning
   @media (max-width: 768px) {
     .dropdown-menu {
-      right: 0;
-      left: auto;
-      min-width: 180px;
+      position: fixed;
+      top: auto;
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+      max-width: calc(100vw - 2rem);
+      min-width: auto;
+      max-height: 60vh;
+      z-index: 9999;
     }
     
     .tag-filter-menu {
-      min-width: 250px;
+      min-width: auto;
+      width: auto;
+      
+      .tag-input-container {
+        padding: 0.5rem;
+        
+        .tag-filter-input {
+          padding: 0.5rem;
+          font-size: 16px; // Prevent iOS zoom
+        }
+        
+        .tag-filter-actions {
+          flex-direction: column;
+          gap: 0.25rem;
+          
+          .btn-apply,
+          .btn-clear {
+            width: 100%;
+            padding: 0.75rem;
+          }
+        }
+      }
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .dropdown-menu {
+      left: 0.5rem;
+      right: 0.5rem;
+      max-width: calc(100vw - 1rem);
     }
   }
 }

@@ -143,6 +143,7 @@ export class BoardPageComponent implements OnInit {
   }
 
   applyTagFilter() {
+    this.showTagFilter = false; // Close the dropdown
     this.loadTasks(); // Reload tasks with tag filter
   }
 
@@ -155,7 +156,7 @@ export class BoardPageComponent implements OnInit {
   // Handle Enter key in tag filter input
   onTagFilterKeyup(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.applyTagFilter();
+      this.applyTagFilter(); // This will now close the dropdown and apply filter
     }
   }
 
