@@ -61,6 +61,16 @@ export class CreateTaskComponent implements OnInit {
     });
   }
 
+  private parseBackendError(err: any): string {
+    if (err.error && err.error.errors) {
+      const errors = err.error.errors;
+      return Object.keys(errors)
+        .map(field => `${field}: ${errors[field].join(', ')}`)
+        .join(' | ');
+    }
+    return err.error?.title || 'Unexpected error';
+  }
+
   addTag() {
     if (!this.newTagName.trim()) return;
     this.tags.push({ name: this.newTagName, color: this.newTagColor });
@@ -111,8 +121,8 @@ export class CreateTaskComponent implements OnInit {
         this.router.navigate(['/org', this.orgId, 'board', this.boardId]);
       },
       error: (err) => {
-        this.errorMessage = 'Error creating task';
-        console.error(err);
+        console.error('Error creating task: ', err);
+        this.errorMessage = this.parseBackendError(err);
         this.loading = false;
       }
     });

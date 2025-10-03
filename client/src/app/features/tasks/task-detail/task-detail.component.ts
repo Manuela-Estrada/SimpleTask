@@ -69,6 +69,16 @@ export class TaskDetailComponent implements OnInit {
     this.loadMembers();
   }
 
+  private parseBackendError(err: any): string {
+    if (err.error && err.error.errors) {
+      const errors = err.error.errors;
+      return Object.keys(errors)
+        .map(field => `${field}: ${errors[field].join(', ')}`)
+        .join(' | ');
+    }
+    return err.error?.title || 'Unexpected error';
+  }
+
   async loadTask() {
     this.loading = true;
     try {
@@ -81,7 +91,7 @@ export class TaskDetailComponent implements OnInit {
       }
     } catch (error) {
       console.error('Error loading task:', error);
-      this.errorMessage = 'Task not found or error loading task';
+      this.errorMessage = this.parseBackendError(error);
     } finally {
       this.loading = false;
     }
@@ -157,7 +167,7 @@ export class TaskDetailComponent implements OnInit {
       this.isEditing = false;
     } catch (error) {
       console.error('Error updating task:', error);
-      this.errorMessage = 'Error updating task';
+      this.errorMessage = this.parseBackendError(error);
     } finally {
       this.saving = false;
     }
@@ -182,7 +192,7 @@ export class TaskDetailComponent implements OnInit {
       this.router.navigate(['/org', this.orgId, 'board', this.boardId]);
     } catch (error) {
       console.error('Error deleting task:', error);
-      this.errorMessage = 'Error deleting task';
+      this.errorMessage = this.parseBackendError(error);
     } finally {
       this.deleting = false;
     }
