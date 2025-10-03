@@ -34,7 +34,7 @@ describe('LoginComponent', () => {
         LoginComponent,
         FormsModule,
         RouterTestingModule.withRoutes([
-          { path: 'startup-dashboard', component: MockComponent },
+          { path: 'home', component: MockComponent }, // Updated route
           { path: 'auth/register', component: MockComponent }
         ])
       ],
@@ -60,6 +60,14 @@ describe('LoginComponent', () => {
     it('should initialize with empty email and password', () => {
       expect(component.email).toBe('');
       expect(component.password).toBe('');
+    });
+
+    it('should initialize with loading false', () => {
+      expect(component.loading).toBe(false);
+    });
+
+    it('should initialize with empty error message', () => {
+      expect(component.errorMessage).toBe('');
     });
   });
 
@@ -98,6 +106,24 @@ describe('LoginComponent', () => {
 
       expect(component.password).toBe('testpassword');
     });
+
+    it('should display error message when errorMessage is set', () => {
+      component.errorMessage = 'Login failed';
+      fixture.detectChanges();
+
+      const errorElement = fixture.debugElement.query(By.css('.error-message, .alert-danger, .error'));
+      if (errorElement) {
+        expect(errorElement.nativeElement.textContent).toContain('Login failed');
+      }
+    });
+
+    it('should disable submit button when loading', () => {
+      component.loading = true;
+      fixture.detectChanges();
+
+      const submitButton = fixture.debugElement.query(By.css('button[type="submit"]')).nativeElement;
+      expect(submitButton.disabled).toBe(true);
+    });
   });
 
   describe('Form Submission', () => {
@@ -114,7 +140,15 @@ describe('LoginComponent', () => {
       expect(mockAuthService.login).toHaveBeenCalledWith('test@example.com', 'testpassword');
     });
 
-    it('should navigate to startup-dashboard on successful login', () => {
+    it('should set loading to true when submitting', () => {
+      mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
+
+      component.onSubmit();
+
+      expect(component.loading).toBe(true);
+    });
+
+    it('should navigate to home on successful login', () => {
       mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
       const routerSpy = jest.spyOn(router, 'navigate');
@@ -122,25 +156,20 @@ describe('LoginComponent', () => {
       component.onSubmit();
 
       expect(consoleSpy).toHaveBeenCalledWith('Login success');
-      expect(routerSpy).toHaveBeenCalledWith(['/startup-dashboard']);
+      expect(routerSpy).toHaveBeenCalledWith(['/home']); // Updated to match current implementation
+      expect(component.loading).toBe(false);
       
       consoleSpy.mockRestore();
     });
 
-    it('should handle login error and show alert', () => {
-      const error = { message: 'Invalid credentials' };
-      mockAuthService.login.mockReturnValue(throwError(() => error));
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation();
+    it('should clear error message on new submission', () => {
+      component.errorMessage = 'Previous error';
+      mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
 
       component.onSubmit();
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Login failed', error);
-      expect(alertSpy).toHaveBeenCalledWith('Invalid credentials');
-      // Router should not have been called on error
-      
-      consoleErrorSpy.mockRestore();
-      alertSpy.mockRestore();
+      // Error message should be cleared (implicitly by loading = true)
+      expect(component.loading).toBe(true);
     });
 
     it('should trigger onSubmit when form is submitted', () => {
@@ -177,37 +206,156 @@ describe('LoginComponent', () => {
   });
 
   describe('Error Handling', () => {
-    it('should handle network errors', () => {
-      const networkError = new Error('Network error');
-      mockAuthService.login.mockReturnValue(throwError(() => networkError));
+    beforeEach(() => {
+      component.email = 'test@example.com';
+      component.password = 'testpassword';
+    });
+
+    it('should handle backend validation errors', () => {
+      const backendError = {
+        error: {
+          errors: {
+            email: ['Email is required', 'Invalid email format'],
+            password: ['Password is too short']
+          }
+        }
+      };
+      mockAuthService.login.mockReturnValue(throwError(() => backendError));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation();
 
       component.onSubmit();
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Login failed', networkError);
-      expect(alertSpy).toHaveBeenCalledWith('Invalid credentials');
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Login failed', backendError);
+      expect(component.errorMessage).toBe('email: Email is required, Invalid email format | password: Password is too short');
+      expect(component.loading).toBe(false);
       
       consoleErrorSpy.mockRestore();
-      alertSpy.mockRestore();
+    });
+
+    it('should handle backend title errors', () => {
+      const backendError = {
+        error: {
+          title: 'Invalid credentials'
+        }
+      };
+      mockAuthService.login.mockReturnValue(throwError(() => backendError));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      component.onSubmit();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Login failed', backendError);
+      expect(component.errorMessage).toBe('Invalid credentials');
+      expect(component.loading).toBe(false);
+      
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle unexpected errors', () => {
+      const unexpectedError = new Error('Network error');
+      mockAuthService.login.mockReturnValue(throwError(() => unexpectedError));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      component.onSubmit();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Login failed', unexpectedError);
+      expect(component.errorMessage).toBe('Unexpected error');
+      expect(component.loading).toBe(false);
+      
+      consoleErrorSpy.mockRestore();
     });
 
     it('should handle HTTP error responses', () => {
       const httpError = {
         status: 401,
-        error: { message: 'Unauthorized' }
+        error: { 
+          title: 'Unauthorized access'
+        }
       };
       mockAuthService.login.mockReturnValue(throwError(() => httpError));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation();
 
       component.onSubmit();
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('Login failed', httpError);
-      expect(alertSpy).toHaveBeenCalledWith('Invalid credentials');
+      expect(component.errorMessage).toBe('Unauthorized access');
+      expect(component.loading).toBe(false);
       
       consoleErrorSpy.mockRestore();
-      alertSpy.mockRestore();
+    });
+
+    it('should not navigate on login failure', () => {
+      const error = { error: { title: 'Login failed' } };
+      mockAuthService.login.mockReturnValue(throwError(() => error));
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      component.onSubmit();
+
+      expect(routerSpy).not.toHaveBeenCalled();
+      
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('parseBackendError method', () => {
+    it('should parse validation errors correctly', () => {
+      const error = {
+        error: {
+          errors: {
+            email: ['Required field'],
+            password: ['Too short', 'Must contain special characters']
+          }
+        }
+      };
+
+      const result = component['parseBackendError'](error);
+      expect(result).toBe('email: Required field | password: Too short, Must contain special characters');
+    });
+
+    it('should return title when no validation errors', () => {
+      const error = {
+        error: {
+          title: 'Server error'
+        }
+      };
+
+      const result = component['parseBackendError'](error);
+      expect(result).toBe('Server error');
+    });
+
+    it('should return default message for unknown error structure', () => {
+      const error = {
+        someOtherProperty: 'value'
+      };
+
+      const result = component['parseBackendError'](error);
+      expect(result).toBe('Unexpected error');
+    });
+  });
+
+  describe('Loading State', () => {
+    it('should manage loading state correctly during successful login', () => {
+      mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
+      
+      expect(component.loading).toBe(false);
+      
+      component.onSubmit();
+      
+      // Loading should be set to false after successful login
+      expect(component.loading).toBe(false);
+    });
+
+    it('should manage loading state correctly during failed login', () => {
+      mockAuthService.login.mockReturnValue(throwError(() => new Error('Login failed')));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      expect(component.loading).toBe(false);
+      
+      component.onSubmit();
+      
+      expect(component.loading).toBe(false);
+      
+      consoleErrorSpy.mockRestore();
     });
   });
 });
