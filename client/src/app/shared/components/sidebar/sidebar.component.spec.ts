@@ -37,6 +37,13 @@ describe('SidebarComponent', () => {
   ];
 
   beforeEach(async () => {
+    // Mock window methods for mobile detection
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: 1024
+    });
+
     // Create mock services
     mockAuthService = {
       getUserId: jest.fn()
@@ -80,7 +87,7 @@ describe('SidebarComponent', () => {
     });
 
     it('should initialize with default values', () => {
-      expect(component.collapsed).toBe(false);
+      expect(component.collapsed).toBe(true);
       expect(component.organizations).toEqual([]);
       expect(component.boardsByOrg).toEqual({});
       expect(component.expandedOrg).toBe(null);
@@ -140,6 +147,76 @@ describe('SidebarComponent', () => {
     });
   });
 
+  describe('Mobile Detection and Event Listeners', () => {
+    it('should detect mobile viewport correctly', () => {
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 768
+      });
+      
+      // Access private method for testing
+      const isMobile = (component as any).isMobile();
+      expect(isMobile).toBe(true);
+    });
+
+    it('should detect desktop viewport correctly', () => {
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 1024
+      });
+      
+      const isMobile = (component as any).isMobile();
+      expect(isMobile).toBe(false);
+    });
+
+    it('should close sidebar on ESC key when on mobile and sidebar is open', () => {
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 768
+      });
+      
+      component.collapsed = false;
+      
+      const escEvent = new KeyboardEvent('keydown', { key: 'Escape' });
+      document.dispatchEvent(escEvent);
+      
+      expect(component.collapsed).toBe(true);
+    });
+
+    it('should not close sidebar on ESC key when on desktop', () => {
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 1024
+      });
+      
+      component.collapsed = false;
+      
+      const escEvent = new KeyboardEvent('keydown', { key: 'Escape' });
+      document.dispatchEvent(escEvent);
+      
+      expect(component.collapsed).toBe(false);
+    });
+
+    it('should not close sidebar on ESC key when already collapsed', () => {
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 768
+      });
+      
+      component.collapsed = true;
+      
+      const escEvent = new KeyboardEvent('keydown', { key: 'Escape' });
+      document.dispatchEvent(escEvent);
+      
+      expect(component.collapsed).toBe(true);
+    });
+  });
+
   describe('Template Rendering', () => {
     beforeEach(() => {
       mockAuthService.getUserId.mockReturnValue('user123');
@@ -164,8 +241,6 @@ describe('SidebarComponent', () => {
       component.collapsed = true;
       fixture.detectChanges();
 
-      const content = fixture.debugElement.query(By.css('ng-container'));
-      // The ng-container should not render content when collapsed
       const orgHeaders = fixture.debugElement.queryAll(By.css('.org-header'));
       expect(orgHeaders.length).toBe(0);
     });
@@ -185,30 +260,30 @@ describe('SidebarComponent', () => {
 
       const addBtn = fixture.debugElement.query(By.css('.add-btn'));
       expect(addBtn).toBeTruthy();
-      expect(addBtn.nativeElement.textContent.trim()).toBe('+');
     });
   });
 
   describe('Collapse Functionality', () => {
     it('should toggle collapsed state', () => {
-      expect(component.collapsed).toBe(false);
-
-      component.toggleCollapse();
       expect(component.collapsed).toBe(true);
 
       component.toggleCollapse();
       expect(component.collapsed).toBe(false);
+
+      component.toggleCollapse();
+      expect(component.collapsed).toBe(true);
     });
 
-    it('should update collapse button text based on state', () => {
+    it('should update collapse icon based on state', () => {
       fixture.detectChanges();
       const collapseBtn = fixture.debugElement.query(By.css('.collapse-btn'));
+      const collapseIcon = collapseBtn.query(By.css('i'));
 
-      expect(collapseBtn.nativeElement.textContent.trim()).toBe('<');
+      expect(collapseIcon.nativeElement).toHaveClass('bi-chevron-right');
 
-      component.collapsed = true;
+      component.collapsed = false;
       fixture.detectChanges();
-      expect(collapseBtn.nativeElement.textContent.trim()).toBe('>');
+      expect(collapseIcon.nativeElement).toHaveClass('bi-chevron-left');
     });
 
     it('should toggle collapse when collapse button is clicked', () => {
@@ -216,10 +291,10 @@ describe('SidebarComponent', () => {
       const collapseBtn = fixture.debugElement.query(By.css('.collapse-btn'));
 
       collapseBtn.nativeElement.click();
-      expect(component.collapsed).toBe(true);
+      expect(component.collapsed).toBe(false);
 
       collapseBtn.nativeElement.click();
-      expect(component.collapsed).toBe(false);
+      expect(component.collapsed).toBe(true);
     });
   });
 
@@ -235,7 +310,6 @@ describe('SidebarComponent', () => {
       const org = component.organizations[0];
       expect(org.expanded).toBe(false);
 
-      // Ensure the mock is properly set up for this specific test
       mockBoardsService.getBoardsByOrganization.mockReturnValue(of(mockBoards));
 
       component.toggleOrg(org);
@@ -292,11 +366,13 @@ describe('SidebarComponent', () => {
       fixture.detectChanges();
 
       const toggleBtns = fixture.debugElement.queryAll(By.css('.toggle-btn'));
-      expect(toggleBtns[0].nativeElement.textContent.trim()).toBe('▶');
+      const toggleIcon = toggleBtns[0].query(By.css('i'));
+      
+      expect(toggleIcon.nativeElement).toHaveClass('bi-chevron-right');
 
       component.organizations[0].expanded = true;
       fixture.detectChanges();
-      expect(toggleBtns[0].nativeElement.textContent.trim()).toBe('▼');
+      expect(toggleIcon.nativeElement).toHaveClass('bi-chevron-down');
     });
   });
 
@@ -351,6 +427,9 @@ describe('SidebarComponent', () => {
 
     it('should show boards and allow navigation when organization is expanded', () => {
       const routerSpy = jest.spyOn(router, 'navigate');
+      component.collapsed = false;
+      fixture.detectChanges();
+      
       const org = component.organizations[0];
       
       // Expand organization to load boards
@@ -379,10 +458,13 @@ describe('SidebarComponent', () => {
       const org = component.organizations[0];
       expect(org.expanded).toBe(false);
 
-      // Ensure the mock is properly set up for this specific test
       mockBoardsService.getBoardsByOrganization.mockReturnValue(of(mockBoards));
 
+      component.collapsed = false;
+      fixture.detectChanges();
+
       const toggleBtn = fixture.debugElement.query(By.css('.toggle-btn'));
+      expect(toggleBtn).toBeTruthy();
       toggleBtn.nativeElement.click();
 
       expect(org.expanded).toBe(true);
@@ -392,8 +474,10 @@ describe('SidebarComponent', () => {
       // This test ensures that clicking the toggle button doesn't trigger organization navigation
       const routerSpy = jest.spyOn(router, 'navigate');
       
-      // Ensure the mock is properly set up for this specific test
       mockBoardsService.getBoardsByOrganization.mockReturnValue(of(mockBoards));
+      
+      component.collapsed = false;
+      fixture.detectChanges();
       
       const toggleBtn = fixture.debugElement.query(By.css('.toggle-btn'));
       const event = new Event('click');
@@ -457,7 +541,6 @@ describe('SidebarComponent', () => {
       const org1 = component.organizations[0];
       const org2 = component.organizations[1];
 
-      // Ensure the mock is properly set up for this specific test
       mockBoardsService.getBoardsByOrganization.mockReturnValue(of(mockBoards));
 
       component.toggleOrg(org1);

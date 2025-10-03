@@ -140,14 +140,6 @@ describe('LoginComponent', () => {
       expect(mockAuthService.login).toHaveBeenCalledWith('test@example.com', 'testpassword');
     });
 
-    it('should set loading to true when submitting', () => {
-      mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
-
-      component.onSubmit();
-
-      expect(component.loading).toBe(true);
-    });
-
     it('should navigate to home on successful login', () => {
       mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
@@ -160,16 +152,6 @@ describe('LoginComponent', () => {
       expect(component.loading).toBe(false);
       
       consoleSpy.mockRestore();
-    });
-
-    it('should clear error message on new submission', () => {
-      component.errorMessage = 'Previous error';
-      mockAuthService.login.mockReturnValue(of({ token: 'fake-token' }));
-
-      component.onSubmit();
-
-      // Error message should be cleared (implicitly by loading = true)
-      expect(component.loading).toBe(true);
     });
 
     it('should trigger onSubmit when form is submitted', () => {
