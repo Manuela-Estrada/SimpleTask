@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { SidebarComponent } from '../../../shared/components/sidebar/sidebar.component';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-boards',
@@ -29,6 +30,8 @@ export class BoardsComponent implements OnInit {
   newMemberRole: 'Owner' | 'Admin' | 'Member' = 'Member';
   addingMember = false;
 
+  private routeSubscription: Subscription = new Subscription();
+
   constructor(
     private route: ActivatedRoute,
     private boardsService: BoardsService,
@@ -46,9 +49,27 @@ export class BoardsComponent implements OnInit {
   }
 
   ngOnInit() {
+    // subscribe to route params to handle changes
+    this.routeSubscription = this.route.paramMap.subscribe(params => {
+      const newOrgId = params.get('orgId');
+      if (newOrgId && newOrgId !== this.orgId) {
+        this.orgId = newOrgId;
+        this.organization = null; // Clear previous organization
+        this.boards = []; // Clear previous boards
+        this.loadOrganization();
+        this.loadBoards();
+      }
+    });
+
+    // Initial load
     this.orgId = this.route.snapshot.paramMap.get('orgId')!;
     this.loadOrganization();
     this.loadBoards();
+  }
+
+  ngOnDestroy() {
+    // Unsubscribe to prevent memory leaks
+    this.routeSubscription.unsubscribe();
   }
 
   loadOrganization() {
