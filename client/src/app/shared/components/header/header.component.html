@@ -24,7 +24,7 @@
       
       <div class="user-dropdown" *ngIf="showUserMenu">
         <div class="user-info">
-          <div class="user-email">{{ currentUser?.email || 'User' }}</div>
+          <div class="user-email">{{ currentUser?.username || 'User' }}</div>
         </div>
         <div class="dropdown-divider"></div>
         <div class="dropdown-item" (click)="goToProfile()">

@@ -122,7 +122,8 @@ export class HeaderComponent implements OnInit {
         const user = await firstValueFrom(this.userService.getUserById(userId));
         this.currentUser = { 
           id: userId,
-          email: user.email
+          email: user.email,
+          username: user.username
         };
       }
     } catch (error) {
