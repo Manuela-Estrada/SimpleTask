@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from "../../../shared/components/sidebar/sidebar.component";
 import { RouterLink, RouterModule } from '@angular/router';
