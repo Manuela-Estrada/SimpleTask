@@ -134,3 +134,18 @@
     border: 1px solid #ef4444;
   }
 }
+
+.cancel-button {
+  border: none;
+  border-radius: 20px;
+  padding: 0.8rem 1.5rem;
+  cursor: pointer;
+  font-weight: bold;
+  background-color: #66e0ff;
+  
+  @media (max-width: 768px) {
+    padding: 1rem; // Larger touch targets
+    font-size: 1rem;
+    width: 100%; // Full width buttons
+  }
+}
