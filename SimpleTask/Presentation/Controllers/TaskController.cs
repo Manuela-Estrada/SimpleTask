@@ -7,6 +7,7 @@ using Application.Tasks.GetById;
 using Application.Tasks.GetFiltered;
 using ErrorOr;
 using Microsoft.AspNetCore.Authorization;
+using Application.Tasks.UpdateTaskStatus;
 
 namespace Presentation.Controllers
 {
@@ -34,6 +35,22 @@ namespace Presentation.Controllers
 
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTaskCommand command, CancellationToken cancellationToken)
+        {
+            if (id != command.TaskId)
+            {
+                return BadRequest("Task ID in route does not match Task ID in body.");
+            }
+
+            var result = await _mediator.Send(command, cancellationToken);
+
+            return result.Match(
+                taskId => Ok(new { TaskId = taskId }),
+                errors => Problem(errors)
+            );
+        }
+
+        [HttpPut("{id:guid}/status")]
+        public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateTaskStatusCommand command, CancellationToken cancellationToken)
         {
             if (id != command.TaskId)
             {
