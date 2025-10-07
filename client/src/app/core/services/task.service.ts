@@ -41,6 +41,11 @@ export interface UpdateTaskRequest {
   tags?: TagDTO[];
 }
 
+export interface UpdateTaskStatusRequest {
+  taskId: string; // Task ID to update
+  status: string; 
+}
+
 export interface DeleteTaskRequest {
   taskId: string; // Task ID to delete
   requestingUserId: string; // User ID making the request
@@ -86,6 +91,10 @@ export class TasksService {
 
   update(id: string, request: UpdateTaskRequest): Observable<any> { 
     return this.http.put(`${this.base}/${id}`, request); 
+  }
+
+  updateStatus(id: string, request: UpdateTaskStatusRequest): Observable<any> { 
+    return this.http.put(`${this.base}/${id}/status`, request); 
   }
 
   delete(id: string, request: DeleteTaskRequest): Observable<any> { 

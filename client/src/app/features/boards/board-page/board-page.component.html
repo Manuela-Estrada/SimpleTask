@@ -71,14 +71,23 @@
   </div>
 
   <!-- Kanban board -->
-  <div class="kanban">
-    <div class="column" *ngFor="let status of statuses">
+  <div class="kanban" cdkDropListGroup>
+    <div class="column" 
+      *ngFor="let status of statuses"
+      cdkDropList
+      [cdkDropListData]="tasksByStatus(status)"
+      (cdkDropListDropped)="onTaskDrop($event, status)"
+      [cdkDropListConnectedTo]="dropListIds"
+      [id]="getDropListId(status)"
+    >
       <div class="column-header">{{ status }}</div>
 
       <!-- Lista de tareas -->
       <div
         class="task-card clickable"
         *ngFor="let task of tasksByStatus(status)"
+        cdkDrag
+        [cdkDragData]="task"
         (click)="viewTask(task.taskId)"
       >
         <h4>{{ task.title }}</h4>

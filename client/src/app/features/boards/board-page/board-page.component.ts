@@ -2,7 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TaskDto, TasksService, TAG_COLORS } from '../../../core/services/task.service';
+import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { TaskDto, TasksService, TAG_COLORS, UpdateTaskStatusRequest } from '../../../core/services/task.service';
 import { UserDto, UsersService } from '../../../core/services/user.service';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { firstValueFrom } from 'rxjs';
@@ -11,7 +12,7 @@ import { firstValueFrom } from 'rxjs';
 @Component({
   selector: 'app-board-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, DragDropModule],
   templateUrl: './board-page.component.html',
   styleUrls: ['./board-page.component.scss']
 })
@@ -38,12 +39,18 @@ export class BoardPageComponent implements OnInit {
   showTagFilter = false;
 
   statuses = ['ToDo', 'InProgress', 'InReview', 'Done']; // tus enums como string
+  dropListIds: string[] = [];
 
   ngOnInit(): void {
     this.orgId = this.route.snapshot.paramMap.get('orgId')!;
     this.boardId = this.route.snapshot.paramMap.get('boardId')!;
+    this.dropListIds = this.statuses.map(status => this.getDropListId(status));
     this.loadTasks();
     this.loadMembers();
+  }
+
+  getDropListId(status: string): string {
+    return `dropList-${status}`;
   }
 
   createTask() {
@@ -163,5 +170,48 @@ export class BoardPageComponent implements OnInit {
   // Get current tag filter display text
   getTagFilterText(): string {
     return this.tagFilter.trim() ? `Tag: "${this.tagFilter}"` : 'Filter by tag';
+  }
+
+  // Drag and Drop handler
+  async onTaskDrop(event: CdkDragDrop<TaskDto[]>, status: string) {
+    const task = event.item.data as TaskDto;
+
+    if (!task || !task.taskId) return;
+
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+      return;
+    }
+
+    transferArrayItem(
+      event.previousContainer.data,
+      event.container.data,
+      event.previousIndex,
+      event.currentIndex
+    );
+
+    task.status = status; // Update the task's status locally
+
+    try {
+      const payload: UpdateTaskStatusRequest =
+      {
+        taskId: task.taskId,
+        status: task.status
+      }
+
+      await firstValueFrom(this.tasksService.updateStatus(task.taskId, payload));
+
+      console.log(`Task "${task.title}" moved to ${status}`);
+    } catch (error) {
+      console.error('Error updating task status:', error);
+    
+      transferArrayItem(
+        event.container.data,
+        event.previousContainer.data,
+        event.currentIndex,
+        event.previousIndex
+      );
+      task.status = event.previousContainer.id;
+    }
   }
 }
