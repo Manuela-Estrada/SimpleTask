@@ -120,7 +120,7 @@ export class HomeComponent implements OnInit {
       let totalCompletedTasks = 0;
 
       // Calculate statistics across all organizations
-      for (const org of organizations) {
+      for (const org of organizations.filter(o => o.isActive)) {
         try {
           const boards = await firstValueFrom(
             this.boardsService.getBoardsByOrganization(org.id)

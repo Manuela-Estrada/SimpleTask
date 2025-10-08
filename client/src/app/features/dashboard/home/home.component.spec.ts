@@ -6,10 +6,12 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuthService } from '../../../core/services/auth.service';
 import { OrganizationDetails, OrganizationService } from '../../../core/services/organization.service';
 import { Board, BoardsService } from '../../../core/services/board.service';
-import { TasksService } from '../../../core/services/task.service';
+import { TaskDto, TasksService } from '../../../core/services/task.service';
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
+import { mock } from 'node:test';
+import e from 'express';
 
 // Mock component for routing
 @Component({
@@ -34,6 +36,34 @@ describe('HomeComponent', () => {
   const mockBoards: Board[] = [
     { boardId: 'board1', name: 'Board 1', organizationId: 'org1' },
     { boardId: 'board2', name: 'Board 2', organizationId: 'org1' }
+  ];
+
+  const mockTasks: TaskDto[] = [
+    { taskId: 'task1', 
+      title: 'Task 1', 
+      description: 'Desc 1', 
+      status: 'todo', 
+      boardId: 'board1', 
+      createdById: 'user1', 
+      dueDate: new Date().toISOString(),
+      tags: []
+    },
+    { taskId: 'task2', 
+      title: 'Task 2', 
+      description: 'Desc 2', 
+      status: 'inprogress', 
+      boardId: 'board1', 
+      createdById: 'user1', 
+      dueDate: new Date().toISOString(), 
+      tags: [] },
+    { taskId: 'task3', 
+      title: 'Task 3', 
+      description: 'Desc 3', 
+      status: 'done', 
+      boardId: 'board2', 
+      createdById: 'user2', 
+      dueDate: new Date().toISOString(), 
+      tags: [] }
   ];
 
   beforeEach(async () => {
@@ -146,7 +176,26 @@ describe('HomeComponent', () => {
 
   describe('Statistics Calculation', () => {
     it('should calculate quick stats correctly', async () => {
-      // espacio para futuras pruebas de estadisticas
+      mockAuthService.getUserId.mockReturnValue('user-1');
+      mockOrganizationService.getOrganizationsByUserStats.mockReturnValue(
+        of(mockOrganizations)
+      );
+
+      mockBoardsService.getBoardsByOrganization.mockImplementation((orgId) => {
+        return of(orgId === 'org1' ? mockBoards : []);
+      });
+
+      mockTasksService.getFiltered.mockImplementation((boardId: string, status: string) => {
+        const filtered = mockTasks.filter(t => 
+          t.boardId === boardId && t.status.toLowerCase() === status.toLowerCase()
+        );
+        return of(filtered);
+      });
+      
+      await component['loadUserData']();
+      expect(component.quickStats.activeBoards).toBe(2);
+      expect(component.quickStats.pendingTasks).toBe(2);
+      expect(component.quickStats.completedTasks).toBe(1);
     });
   });
 });
