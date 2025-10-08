@@ -10,8 +10,6 @@ import { TaskDto, TasksService } from '../../../core/services/task.service';
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { mock } from 'node:test';
-import e from 'express';
 
 // Mock component for routing
 @Component({
