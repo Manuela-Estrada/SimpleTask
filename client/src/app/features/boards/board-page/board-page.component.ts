@@ -211,7 +211,7 @@ export class BoardPageComponent implements OnInit {
         event.currentIndex,
         event.previousIndex
       );
-      task.status = event.previousContainer.id;
+      task.status = event.previousContainer.id.replace('dropList-', ''); // Revert status
     }
   }
 }
