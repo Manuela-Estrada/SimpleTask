@@ -10,6 +10,7 @@ import { TaskDto, TasksService, TAG_COLORS } from '../../../core/services/task.s
 import { UsersService, UserDto } from '../../../core/services/user.service';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { convertToParamMap } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 @Component({
   template: '',
@@ -48,23 +49,10 @@ describe('BoardPageComponent', () => {
       providers: [
         { provide: TasksService, useValue: mockTasksService },
         { provide: UsersService, useValue: mockUsersService },
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              paramMap: {
-                get: (key: string) => {
-                  if (key === 'orgId') return 'org123';
-                  if (key === 'boardId') return 'board123';
-                  return null;
-                },
-              },
-            },
-          },
-        },
         provideRouter([
           { path: 'org/:orgId/board/:boardId/create-task', component: MockComponent },
           { path: 'org/:orgId/board/:boardId/task/:taskId', component: MockComponent },
+          { path: 'org/:orgId/board/:boardId', component: BoardPageComponent },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -86,10 +74,11 @@ describe('BoardPageComponent', () => {
     mockTasksService.getFiltered.mockReturnValue(of([]));
     mockUsersService.getUsersByOrganization.mockReturnValue(of(mockMembers));
 
-    await component.ngOnInit();
+    const harness = await RouterTestingHarness.create();
+    const fixtureLoad = await harness.navigateByUrl('/org/org123/board/board123', BoardPageComponent);
 
-    expect(component.orgId).toBe('org123');
-    expect(component.boardId).toBe('board123');
+    expect(fixtureLoad.orgId).toBe('org123');
+    expect(fixtureLoad.boardId).toBe('board123');
     expect(mockTasksService.getFiltered).toHaveBeenCalled();
     expect(mockUsersService.getUsersByOrganization).toHaveBeenCalledWith('org123');
   });
