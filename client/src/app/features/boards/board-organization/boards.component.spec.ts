@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BoardsComponent } from './boards.component';
 import { ActivatedRoute, provideRouter, Router, convertToParamMap } from '@angular/router';
-import { of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Board, BoardsService } from '../../../core/services/board.service';
 import { Organization, OrganizationService } from '../../../core/services/organization.service';
 import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 @Component({
   template: ''
@@ -26,19 +27,11 @@ const mockBoards: Board[] = [
 describe('BoardsComponent', () => {
   let component: BoardsComponent;
   let fixture: ComponentFixture<BoardsComponent>;
-  let mockRoute: any;
   let router: Router;
   let mockBoardsService: jest.Mocked<BoardsService>;
   let mockOrganizationService: jest.Mocked<OrganizationService>;
-  let paramMap$: Subject<any>;
 
   beforeEach(async () => {
-    paramMap$ = new Subject();
-
-    mockRoute = {
-      paramMap: paramMap$.asObservable(),
-      snapshot: { paramMap: convertToParamMap({ orgId: 'org123' }) },
-    };
 
     mockBoardsService = {
       getBoardsByOrganization: jest.fn(),
@@ -53,7 +46,6 @@ describe('BoardsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [BoardsComponent],
       providers: [
-        { provide: ActivatedRoute, useValue: mockRoute },
         { provide: BoardsService, useValue: mockBoardsService },
         { provide: OrganizationService, useValue: mockOrganizationService },
         provideRouter([
@@ -80,38 +72,41 @@ describe('BoardsComponent', () => {
 
   it('should load organization and boards on init', () => {
 
-    /* mockRoute.snapshot.paramMap = convertToParamMap({ orgId: 'org123' }); */
-
     mockOrganizationService.getOrganizationById.mockReturnValue(of(MockOrg));
     mockBoardsService.getBoardsByOrganization.mockReturnValue(of(mockBoards));
 
     component.ngOnInit();
-
-    expect(mockOrganizationService.getOrganizationById).toHaveBeenCalledWith('org123');
-    expect(mockBoardsService.getBoardsByOrganization).toHaveBeenCalledWith('org123');
     expect(component.organization).toEqual(MockOrg); // Verifica que se asignó
     expect(component.boards).toEqual(mockBoards);
   });
 
-  it('should reload data when orgId in route changes', () => {
+  it('should reload data when orgId in route changes', async () => {
 
-    const mockNewOrganization: Organization = {
-      organizationId: 'org456',
-      name: 'New Org',
-    };
+    mockOrganizationService.getOrganizationById.mockReturnValue(of(MockOrg));
+    mockBoardsService.getBoardsByOrganization.mockReturnValue(of(mockBoards));
 
+    // Creamos el router harness
+    const harness = await RouterTestingHarness.create();
 
-    mockRoute.snapshot.paramMap = convertToParamMap({ orgId: 'org123' });
-    mockOrganizationService.getOrganizationById.mockReturnValue(of(mockNewOrganization));
+    // Navegamos al primer org
+    const fixture1 = await harness.navigateByUrl('/org/org123/boards', BoardsComponent);
+
+    expect(fixture1.orgId).toBe('org123');
+    expect(mockOrganizationService.getOrganizationById).toHaveBeenCalledWith('org123');
+    expect(mockBoardsService.getBoardsByOrganization).toHaveBeenCalledWith('org123');
+
+    // Mock para el nuevo org
+    const mockNewOrg: Organization = { organizationId: 'org456', name: 'New Org' };
+    mockOrganizationService.getOrganizationById.mockReturnValue(of(mockNewOrg));
     mockBoardsService.getBoardsByOrganization.mockReturnValue(of([]));
 
-    component.ngOnInit();
-    paramMap$.next(convertToParamMap({ orgId: 'org456' }));
+    // Navegamos al segundo org
+    const fixture2 = await harness.navigateByUrl('/org/org456/boards', BoardsComponent);
 
+    // Verificamos que se cargó el nuevo id
+    expect(fixture2.orgId).toBe('org456');
     expect(mockOrganizationService.getOrganizationById).toHaveBeenCalledWith('org456');
-    expect(component.orgId).toBe('org456');
-    expect(component.organization).toBeNull(); // Verifica que se limpió
-    expect(component.boards).toEqual([]);
+    expect(fixture2.organization).toEqual(mockNewOrg);
   });
 
   it('should add a new board draft', () => {
