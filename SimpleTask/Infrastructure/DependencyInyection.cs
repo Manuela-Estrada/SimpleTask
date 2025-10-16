@@ -15,7 +15,7 @@ namespace Infrastructure
         {
             //Configure DbContext with SQL Server
             services.AddDbContext<AppDbContext>(options =>
-                    options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+                    options.UseSqlServer(Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")));
 
             // Add UnitOfWork
             services.AddScoped<IUnitOfWork, UnitOfWork>();
