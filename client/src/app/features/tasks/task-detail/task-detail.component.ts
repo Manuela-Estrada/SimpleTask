@@ -57,7 +57,8 @@ export class TaskDetailComponent implements OnInit {
     { value: 'Todo', label: 'To Do' },
     { value: 'InProgress', label: 'In Progress' },
     { value: 'InReview', label: 'In Review' },
-    { value: 'Done', label: 'Done' }
+    { value: 'Done', label: 'Done' },
+    { value: 'Deleted', label: 'Deleted' }
   ];
 
   ngOnInit(): void {

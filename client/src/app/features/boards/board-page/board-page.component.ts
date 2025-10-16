@@ -38,7 +38,7 @@ export class BoardPageComponent implements OnInit {
   tagFilter: string = '';
   showTagFilter = false;
 
-  statuses = ['ToDo', 'InProgress', 'InReview', 'Done']; // tus enums como string
+  statuses = ['ToDo', 'InProgress', 'InReview', 'Done', 'Deleted']; // tus enums como string
   dropListIds: string[] = [];
 
   ngOnInit(): void {

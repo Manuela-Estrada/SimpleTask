@@ -11,6 +11,7 @@ namespace Domain.Enums
         ToDo,
         InProgress,
         InReview,
-        Done
+        Done,
+        Deleted
     }
 }
